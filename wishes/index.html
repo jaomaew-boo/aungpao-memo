@@ -2,197 +2,531 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aungpao CLO'VER — Christmas & New Year Wishes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Aungpao CLO'VER — Christmas &amp; New Year Wishes</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; user-select: none; }
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
     body {
       margin: 0;
-      font-family: 'Noto Sans Thai Looped', sans-serif;
-      background: radial-gradient(circle at top, #1b4332 0%, #0d2b1d 50%, #061710 100%);
-      color: #fff;
-      overflow: hidden;
+      padding: 0;
+      width: 100%;
       height: 100vh;
-      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Noto Sans Thai Looped', sans-serif;
+      background: radial-gradient(circle at top, #1b4332 0%, #0d2b1d 52%, #061710 100%);
+      color: #fff;
     }
-    .font-title { font-family: 'Fredoka', sans-serif; }
+
+    .font-title {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     .glass {
       background: rgba(255, 255, 255, 0.1);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
+
     #board {
       position: relative;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
+      --tree-scale: 1;
     }
+
+    /* Subtle glowing Christmas tree backdrop shown only in tree mode */
+    #treeBackdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    #board.tree-mode #treeBackdrop {
+      opacity: 1;
+    }
+
+    #treeSilhouetteWrap {
+      position: absolute;
+      transform: translateX(-50%);
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  width 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tree-star-glow {
+      filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.9)) drop-shadow(0 0 28px rgba(251, 191, 36, 0.55));
+      animation: starPulse 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes starPulse {
+      from {
+        transform: translateX(-50%) scale(0.95);
+        opacity: 0.9;
+      }
+      to {
+        transform: translateX(-50%) scale(1.08);
+        opacity: 1;
+      }
+    }
+
     .wish-item {
       position: absolute;
+      transform: translate(-50%, -50%) scale(var(--tree-scale, 1));
       cursor: grab;
-      transition: transform 0.15s ease, filter 0.2s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       z-index: 10;
-      will-change: transform;
+      will-change: left, top, transform;
+      transition: filter 0.2s ease, transform 0.3s ease;
+      outline: none;
     }
+
+    #board.tree-transition .wish-item {
+      transition: left 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.35s ease,
+                  filter 0.2s ease;
+    }
+
+    .wish-item:hover,
+    .wish-item:focus-visible {
+      filter: drop-shadow(0 0 14px rgba(255, 223, 128, 0.85));
+      transform: translate(-50%, -50%) scale(1.08);
+      z-index: 40;
+    }
+
+    .wish-item[data-dragging="true"],
+    .wish-item:active {
+      cursor: grabbing;
+      z-index: 50;
+      transform: translate(-50%, -50%) scale(1.1);
+      transition: filter 0.2s ease !important;
+    }
+
     .wish-float-inner {
       display: flex;
       flex-direction: column;
       align-items: center;
       animation: floatGentle var(--float-dur, 4s) ease-in-out var(--float-delay, 0s) infinite alternate;
     }
+
     .wish-item:hover .wish-float-inner,
-    .wish-item:active .wish-float-inner {
+    .wish-item:focus-visible .wish-float-inner,
+    .wish-item[data-dragging="true"] .wish-float-inner {
       animation-play-state: paused;
     }
+
     @keyframes floatGentle {
-      0% { transform: translate(0px, 0px) rotate(-2.5deg); }
-      50% { transform: translate(var(--float-x, 6px), -10px) rotate(1.5deg); }
-      100% { transform: translate(calc(var(--float-x, 6px) * -0.6), 4px) rotate(3deg); }
+      0% {
+        transform: translate(0px, 0px) rotate(-2.5deg);
+      }
+      50% {
+        transform: translate(var(--float-x, 6px), -9px) rotate(1.5deg);
+      }
+      100% {
+        transform: translate(calc(var(--float-x, 6px) * -0.6), 4px) rotate(2.8deg);
+      }
     }
-    .wish-item:active { cursor: grabbing; z-index: 50; transform: scale(1.08); }
-    .wish-item:hover { filter: drop-shadow(0 0 14px rgba(255, 223, 128, 0.7)); z-index: 40; }
-    .snowflake {
-      position: fixed;
-      top: -10px;
-      color: white;
-      opacity: 0.7;
-      pointer-events: none;
-      z-index: 1;
-      animation: fall linear infinite;
-    }
-    @keyframes fall {
-      to { transform: translateY(105vh) rotate(360deg); }
-    }
+
     .wish-label {
-      margin-top: -4px;
-      background: rgba(0, 0, 0, 0.6);
+      margin-top: -2px;
+      background: rgba(0, 0, 0, 0.62);
       padding: 2px 9px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 500;
-      max-width: 120px;
+      max-width: 124px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      border: 1px solid rgba(255,255,255,0.28);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    #board.board-dense .wish-label {
+      font-size: 10px;
+      padding: 1px 6px;
+      max-width: 88px;
+    }
+
+    .wish-item.is-mine .wish-label {
+      background: rgba(146, 64, 14, 0.85);
+      border-color: rgba(253, 224, 71, 0.9);
+      color: #fef9c3;
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -16px;
+      color: #fff;
+      opacity: 0.68;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    body.snow-off .snowflake {
+      display: none;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(108vh) rotate(360deg);
+      }
+    }
+
+    .ornament-svg {
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Custom subtle scrollbar */
+    .nice-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .nice-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .nice-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wish-float-inner,
+      .snowflake,
+      .tree-star-glow {
+        animation: none !important;
+      }
+      #board.tree-transition .wish-item,
+      #treeSilhouetteWrap {
+        transition: none !important;
+      }
+      .snowflake {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
 
   <!-- Snowfall Container -->
-  <div id="snow-container"></div>
+  <div id="snowContainer" aria-hidden="true"></div>
 
-  <!-- Header -->
-  <header class="fixed top-4 left-1/2 -translate-x-1/2 z-30 glass rounded-full px-6 py-2.5 flex items-center gap-4 shadow-xl w-[92%] max-w-xl justify-between">
-    <div class="flex items-center gap-2.5">
-      <span class="text-2xl">🎄</span>
-      <div>
-        <h1 class="font-title font-bold text-lg md:text-xl text-amber-200 leading-none tracking-wide">Aungpao CLO'VER</h1>
-        <p class="text-[11px] text-emerald-100/90 mt-0.5">Christmas & New Year Wishes Board 🍀</p>
+  <!-- Top Header + Controls -->
+  <div id="topControls" class="fixed top-3 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-xl flex flex-col items-center gap-2 pointer-events-none">
+    <header class="glass pointer-events-auto rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2.5 shadow-xl w-full">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-xl sm:text-2xl shrink-0" aria-hidden="true">🎄</span>
+        <div class="min-w-0">
+          <h1 class="font-title font-bold text-base sm:text-xl text-amber-200 leading-none tracking-wide truncate">Aungpao CLO'VER</h1>
+          <p class="text-[10px] sm:text-[11px] text-emerald-100/90 mt-0.5 truncate">
+            Christmas &amp; New Year Wishes 🍀
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="openWriteBtn"
+        type="button"
+        class="bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-semibold px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm shadow-lg transition transform hover:scale-105 cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 no-select"
+      >
+        <span aria-hidden="true">✍️</span>
+        <span class="hidden sm:inline">เขียนคำอวยพร</span>
+        <span class="sm:hidden">เขียน</span>
+      </button>
+    </header>
+
+    <!-- View Switcher, Tree Layout Toggle, Counter & Snow -->
+    <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 pointer-events-auto no-select w-full">
+      <div class="glass rounded-full p-1 flex items-center gap-1 shadow-lg text-[11px] sm:text-xs">
+        <button
+          id="viewBoardBtn"
+          type="button"
+          class="px-2.5 sm:px-3 py-1 rounded-full font-medium transition cursor-pointer bg-amber-300 text-emerald-950"
+          aria-pressed="true"
+        >
+          บอร์ด
+        </button>
+        <button
+          id="viewListBtn"
+          type="button"
+          class="px-2.5 sm:px-3 py-1 rounded-full font-medium transition cursor-pointer text-emerald-50/90 hover:bg-white/10"
+          aria-pressed="false"
+        >
+          📋 รายการ
+        </button>
+      </div>
+
+      <button
+        id="treeLayoutBtn"
+        type="button"
+        aria-pressed="false"
+        title="จัดเรียงเป็นรูปต้นคริสต์มาสชั่วคราว (ไม่เขียนทับตำแหน่งใน Firestore)"
+        class="glass rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-medium shadow-lg transition cursor-pointer flex items-center gap-1 whitespace-nowrap text-emerald-50 hover:bg-white/20"
+      >
+        <span aria-hidden="true">🎄</span>
+        <span>จัดทรงต้นไม้</span>
+      </button>
+
+      <span id="wishCountBadge" class="glass rounded-full px-2.5 sm:px-3 py-1.5 text-[11px] text-amber-100 shadow-lg whitespace-nowrap">
+        กำลังโหลด...
+      </span>
+
+      <button
+        id="toggleSnowBtn"
+        type="button"
+        class="glass rounded-full w-8 h-8 flex items-center justify-center text-sm shadow-lg transition cursor-pointer hover:bg-white/20 shrink-0"
+        title="เปิด/ปิดหิมะ"
+        aria-label="เปิดหรือปิดหิมะ"
+        aria-pressed="true"
+      >
+        ❄️
+      </button>
+    </div>
+  </div>
+
+  <!-- Board View -->
+  <main id="board" aria-label="บอร์ดคำอวยพร">
+    <!-- Glowing Christmas Tree Backdrop (Visible only in Tree Mode) -->
+    <div id="treeBackdrop" aria-hidden="true">
+      <div id="treeSilhouetteWrap">
+        <!-- Topper Star -->
+        <svg id="treeTopperStar" class="tree-star-glow absolute left-1/2 -top-11" width="44" height="44" viewBox="0 0 64 64" fill="none">
+          <path d="M32 4L40.2 22.2L60 24.4L45.3 37.8L49.2 57.5L32 47.4L14.8 57.5L18.7 37.8L4 24.4L23.8 22.2L32 4Z" fill="#fde047" stroke="#fef9c3" stroke-width="2.5" stroke-linejoin="round" />
+          <circle cx="32" cy="32" r="7" fill="#fffbeb" opacity="0.7" />
+        </svg>
+
+        <!-- Layered Pine Silhouette & Garland Lights -->
+        <svg id="treeConeSvg" class="w-full h-full block" viewBox="0 0 400 500" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="pineGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#22c55e" stop-opacity="0.22" />
+              <stop offset="50%" stop-color="#15803d" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="#065f46" stop-opacity="0.30" />
+            </linearGradient>
+            <radialGradient id="treeAura" cx="50%" cy="52%" r="50%">
+              <stop offset="0%" stop-color="#fde047" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <!-- Soft Warm Aura -->
+          <ellipse cx="200" cy="275" rx="190" ry="225" fill="url(#treeAura)" />
+          <!-- Layered Pine Tiers -->
+          <polygon points="200,0 112,165 288,165" fill="url(#pineGrad)" />
+          <polygon points="200,90 66,310 334,310" fill="url(#pineGrad)" />
+          <polygon points="200,205 14,492 386,492" fill="url(#pineGrad)" />
+          <!-- Delicate Golden Garlands -->
+          <path d="M138 118 Q200 152 262 118" fill="none" stroke="rgba(253,224,71,0.34)" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round" />
+          <path d="M96 248 Q200 295 304 248" fill="none" stroke="rgba(253,224,71,0.32)" stroke-width="2.5" stroke-dasharray="4 7" stroke-linecap="round" />
+          <path d="M50 388 Q200 448 350 388" fill="none" stroke="rgba(253,224,71,0.30)" stroke-width="2.5" stroke-dasharray="5 8" stroke-linecap="round" />
+          <!-- Tiny Warm Twinkle Dots -->
+          <circle cx="170" cy="100" r="3" fill="#fef08a" opacity="0.6" />
+          <circle cx="235" cy="130" r="2.5" fill="#fde047" opacity="0.55" />
+          <circle cx="122" cy="238" r="3" fill="#fef08a" opacity="0.55" />
+          <circle cx="268" cy="264" r="3" fill="#fed7aa" opacity="0.55" />
+          <circle cx="90" cy="390" r="3.5" fill="#fef08a" opacity="0.5" />
+          <circle cx="212" cy="408" r="2.8" fill="#fde047" opacity="0.55" />
+          <circle cx="312" cy="410" r="3.2" fill="#fed7aa" opacity="0.5" />
+        </svg>
+
+        <!-- Cozy Tree Trunk -->
+        <div
+          class="absolute left-1/2 -translate-x-1/2 -bottom-7 w-10 sm:w-12 h-7 rounded-b-lg border border-amber-200/20 shadow-lg"
+          style="background: linear-gradient(180deg, #78350f 0%, #451a03 100%);"
+        ></div>
+        <div
+          class="absolute left-1/2 -translate-x-1/2 -bottom-8 w-28 sm:w-36 h-3 rounded-full blur-sm opacity-45"
+          style="background: rgba(254, 240, 138, 0.35);"
+        ></div>
       </div>
     </div>
-    <button onclick="openWriteModal()" class="bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-semibold px-4 py-1.5 rounded-full text-sm shadow-lg transition transform hover:scale-105 cursor-pointer flex items-center gap-1.5">
-      <span>✍️</span> เขียนคำอวยพร
-    </button>
-  </header>
 
-  <!-- Wishes Board -->
-  <main id="board"></main>
+    <div id="boardStatus" class="absolute inset-0 flex items-center justify-center pointer-events-none px-6 z-0">
+      <div class="glass rounded-3xl px-6 py-4 text-center max-w-xs">
+        <div id="boardStatusEmoji" class="text-3xl mb-2 animate-pulse">🎄</div>
+        <p id="boardStatusText" class="text-sm text-emerald-100/90">กำลังโหลดคำอวยพร...</p>
+      </div>
+    </div>
+  </main>
 
-  <!-- Bottom hint -->
-  <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 glass px-4 py-1.5 rounded-full text-xs text-emerald-100/90 pointer-events-none text-center">
-    ✨ แตะที่ของตกแต่งเพื่ออ่านคำอวยพร • ลากเพื่อจัดวางตำแหน่งได้ตามใจชอบ
+  <!-- Searchable List View -->
+  <section id="listView" class="fixed inset-0 z-20 hidden overflow-y-auto nice-scroll pt-36 pb-20 px-4" aria-label="รายการคำอวยพร">
+    <div class="max-w-4xl mx-auto">
+      <div class="glass rounded-2xl p-3 mb-4 flex flex-col sm:flex-row gap-2.5 shadow-xl">
+        <div class="relative flex-1">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="ค้นหาชื่อผู้เขียนหรือข้อความ..."
+            class="w-full rounded-xl bg-white/10 border border-white/20 pl-9 pr-3.5 py-2 text-sm text-white placeholder-white/50 focus:outline-none focus:border-amber-300"
+          />
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm pointer-events-none" aria-hidden="true">🔍</span>
+        </div>
+
+        <button
+          id="onlyMineBtn"
+          type="button"
+          aria-pressed="false"
+          class="px-3.5 py-2 rounded-xl text-xs font-medium border border-white/20 bg-white/10 text-emerald-100 hover:bg-white/20 transition cursor-pointer whitespace-nowrap shrink-0"
+        >
+          ⭐ เฉพาะของฉัน
+        </button>
+      </div>
+
+      <div id="listGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      <p id="listEmpty" class="hidden text-center text-sm text-emerald-100/80 py-12 glass rounded-2xl">
+        ไม่พบคำอวยพรที่ตรงกับคำค้นหา 🍀
+      </p>
+    </div>
+  </section>
+
+  <!-- Bottom Hint -->
+  <div id="bottomHint" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 glass px-4 py-1.5 rounded-full text-[11px] sm:text-xs text-emerald-100/90 pointer-events-none text-center max-w-[92%] whitespace-nowrap overflow-hidden text-ellipsis">
+    ✨ แตะเพื่ออ่านคำอวยพร • ลากเพื่อจัดวางตำแหน่งได้ตามใจชอบ
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-14 left-1/2 -translate-x-1/2 z-[60] pointer-events-none transition-all duration-300 opacity-0 translate-y-2 max-w-[90%]"
+  >
+    <div id="toastInner" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium shadow-2xl border backdrop-blur-md text-center"></div>
   </div>
 
   <!-- Write Wish Modal -->
-  <div id="writeModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="glass bg-[#0f2e20]/95 rounded-3xl p-6 w-full max-w-md shadow-2xl border border-emerald-300/30 max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-xl font-bold text-amber-200">🎁 ส่งคำอวยพรให้ Aungpao</h2>
-        <button onclick="closeWriteModal()" class="text-white/70 hover:text-white text-2xl leading-none">&times;</button>
+  <div id="writeModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="writeModalTitle">
+    <div class="bg-[#0f2e20]/95 rounded-3xl p-5 sm:p-6 w-full max-w-md shadow-2xl border border-emerald-300/30 max-h-[90dvh] overflow-y-auto nice-scroll">
+      <div class="flex justify-between items-center mb-3">
+        <h2 id="writeModalTitle" class="text-lg sm:text-xl font-bold text-amber-200">🎁 ส่งคำอวยพรให้ Aungpao</h2>
+        <button id="closeWriteBtn" type="button" aria-label="ปิดหน้าต่าง" class="text-white/70 hover:text-white text-2xl leading-none px-1 cursor-pointer">&times;</button>
       </div>
 
-      <div class="space-y-4">
+      <!-- Live Preview -->
+      <div class="mb-4 p-3 rounded-2xl bg-emerald-950/60 border border-white/15 flex items-center gap-3.5">
+        <div id="previewOrnament" class="shrink-0 w-20 flex flex-col items-center justify-center"></div>
+        <div class="min-w-0 flex-1">
+          <p class="text-[10px] uppercase tracking-wider text-amber-200/80 mb-0.5">ตัวอย่างก่อนแขวน</p>
+          <p id="previewAuthor" class="text-xs font-semibold text-amber-200 truncate">แฟนคลับ CLO'VER</p>
+          <p id="previewText" class="text-xs text-emerald-50/85 line-clamp-2 mt-0.5 break-words">ข้อความอวยพรของคุณจะแสดงตรงนี้...</p>
+        </div>
+      </div>
+
+      <div class="space-y-3.5">
         <div>
-          <label class="block text-sm text-emerald-100 mb-1">ชื่อของคุณ</label>
-          <input id="wishAuthor" type="text" maxlength="30" placeholder="เช่น มัมหมีน้องอังเปา" class="w-full rounded-xl bg-white/10 border border-white/20 px-3.5 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-amber-300">
+          <label for="wishAuthor" class="block text-xs sm:text-sm text-emerald-100 mb-1">ชื่อของคุณ</label>
+          <input
+            id="wishAuthor"
+            type="text"
+            maxlength="30"
+            placeholder="เช่น มัมหมีน้องอังเปา"
+            class="w-full rounded-xl bg-white/10 border border-white/20 px-3.5 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-amber-300"
+          />
         </div>
 
         <div>
-          <label class="block text-sm text-emerald-100 mb-1">ข้อความอวยพร</label>
-          <textarea id="wishText" rows="3" maxlength="200" placeholder="ขอให้ปีใหม่นี้เป็นปีที่เปล่งประกายของอังเปาและ CLO'VER นะ..." class="w-full rounded-xl bg-white/10 border border-white/20 px-3.5 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-amber-300"></textarea>
+          <div class="flex items-center justify-between mb-1">
+            <label for="wishText" class="text-xs sm:text-sm text-emerald-100">ข้อความอวยพร</label>
+            <span id="charCount" class="text-[11px] text-emerald-100/70">0/200</span>
+          </div>
+          <textarea
+            id="wishText"
+            rows="3"
+            maxlength="200"
+            placeholder="ขอให้ปีใหม่นี้เป็นปีที่เปล่งประกายของอังเปาและ CLO'VER นะ..."
+            class="w-full rounded-xl bg-white/10 border border-white/20 px-3.5 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-amber-300 resize-none"
+          ></textarea>
         </div>
 
         <div>
-          <label class="block text-sm text-emerald-100 mb-1.5">เลือกรูปทรงของตกแต่ง (9 แบบ)</label>
+          <p class="text-xs sm:text-sm text-emerald-100 mb-1.5">เลือกรูปทรงของตกแต่ง (10 แบบ)</p>
           <div class="grid grid-cols-5 gap-2" id="shapePicker">
-            <button type="button" data-shape="bow" class="shape-btn p-2 rounded-xl bg-white/20 border-2 border-amber-300 text-2xl" title="โบว์">🎀</button>
-            <button type="button" data-shape="drop" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="หยดน้ำ">💧</button>
-            <button type="button" data-shape="clover" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="โคลเวอร์">🍀</button>
-            <button type="button" data-shape="bauble" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="ลูกบอล">🔮</button>
-            <button type="button" data-shape="star" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="ดาว">⭐</button>
-            <button type="button" data-shape="heart" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="หัวใจ">❤️</button>
-            <button type="button" data-shape="tree" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="ต้นคริสต์มาส">🎄</button>
-            <button type="button" data-shape="gift" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="ของขวัญ">🎁</button>
-            <button type="button" data-shape="sock" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="ถุงเท้า">🧦</button>
+            <button type="button" data-shape="bow" class="shape-btn p-2 rounded-xl bg-white/20 border-2 border-amber-300 text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20" title="โบว์" aria-label="โบว์">🎀</button>
+            <button type="button" data-shape="drop" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20" title="หยดน้ำ" aria-label="หยดน้ำ">💧</button>
+            <button type="button" data-shape="clover" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20" title="โคลเวอร์" aria-label="โคลเวอร์">🍀</button>
+            <button type="button" data-shape="bauble" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20" title="ลูกบอล" aria-label="ลูกบอล">🔮</button>
+            <button type="button" data-shape="star" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20" title="ดาว" aria-label="ดาว">⭐</button>
+            <button type="button" data-shape="heart" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20" title="หัวใจ" aria-label="หัวใจ">❤️</button>
+            <button type="button" data-shape="tree" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20" title="ต้นคริสต์มาส" aria-label="ต้นคริสต์มาส">🎄</button>
+            <button type="button" data-shape="gift" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20" title="ของขวัญ" aria-label="ของขวัญ">🎁</button>
+            <button type="button" data-shape="sock" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20" title="ถุงเท้า" aria-label="ถุงเท้า">🧦</button>
+            <button type="button" data-shape="bell" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20" title="กระดิ่ง" aria-label="กระดิ่ง">🔔</button>
           </div>
         </div>
 
         <div>
-          <label class="block text-sm text-emerald-100 mb-1.5">เลือกโทนสี (12 สี)</label>
+          <p class="text-xs sm:text-sm text-emerald-100 mb-1.5">เลือกโทนสี (12 สี)</p>
           <div class="flex gap-2.5 flex-wrap" id="colorPicker">
-            <button type="button" data-color="#ef4444" style="background:#ef4444" class="color-btn w-8 h-8 rounded-full border-2 border-white ring-2 ring-amber-300"></button>
-            <button type="button" data-color="#991b1b" style="background:#991b1b" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
-            <button type="button" data-color="#10b981" style="background:#10b981" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
-            <button type="button" data-color="#6ee7b7" style="background:#6ee7b7" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
-            <button type="button" data-color="#f59e0b" style="background:#f59e0b" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
-            <button type="button" data-color="#fef08a" style="background:#fef08a" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
-            <button type="button" data-color="#ec4899" style="background:#ec4899" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
-            <button type="button" data-color="#f9a8d4" style="background:#f9a8d4" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
-            <button type="button" data-color="#fdba74" style="background:#fdba74" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
-            <button type="button" data-color="#38bdf8" style="background:#38bdf8" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
-            <button type="button" data-color="#c084fc" style="background:#c084fc" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
-            <button type="button" data-color="#f8fafc" style="background:#f8fafc" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+            <button type="button" data-color="#ef4444" style="background:#ef4444" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white ring-2 ring-amber-300 cursor-pointer" aria-label="สีแดง"></button>
+            <button type="button" data-color="#991b1b" style="background:#991b1b" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-transparent cursor-pointer" aria-label="สีแดงเข้ม"></button>
+            <button type="button" data-color="#10b981" style="background:#10b981" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-transparent cursor-pointer" aria-label="สีเขียว"></button>
+            <button type="button" data-color="#6ee7b7" style="background:#6ee7b7" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-transparent cursor-pointer" aria-label="สีเขียวมินต์"></button>
+            <button type="button" data-color="#f59e0b" style="background:#f59e0b" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-transparent cursor-pointer" aria-label="สีทอง"></button>
+            <button type="button" data-color="#fef08a" style="background:#fef08a" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-transparent cursor-pointer" aria-label="สีเหลืองอ่อน"></button>
+            <button type="button" data-color="#ec4899" style="background:#ec4899" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-transparent cursor-pointer" aria-label="สีชมพู"></button>
+            <button type="button" data-color="#f9a8d4" style="background:#f9a8d4" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-transparent cursor-pointer" aria-label="สีชมพูอ่อน"></button>
+            <button type="button" data-color="#fdba74" style="background:#fdba74" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-transparent cursor-pointer" aria-label="สีส้มพีช"></button>
+            <button type="button" data-color="#38bdf8" style="background:#38bdf8" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-transparent cursor-pointer" aria-label="สีฟ้า"></button>
+            <button type="button" data-color="#c084fc" style="background:#c084fc" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-transparent cursor-pointer" aria-label="สีม่วง"></button>
+            <button type="button" data-color="#f8fafc" style="background:#f8fafc" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-transparent cursor-pointer" aria-label="สีขาว"></button>
           </div>
         </div>
 
         <div>
-          <label class="block text-sm text-emerald-100 mb-1.5">สติกเกอร์จิ๋วตกแต่ง (เลือกไม่ใส่ได้)</label>
+          <p class="text-xs sm:text-sm text-emerald-100 mb-1.5">สติกเกอร์จิ๋วตกแต่ง (เลือกไม่ใส่ได้)</p>
           <div class="flex gap-1.5 flex-wrap" id="stickerPicker">
-            <button type="button" data-sticker="" class="sticker-btn px-2.5 h-9 rounded-lg bg-white/10 border border-transparent text-xs font-medium text-white/90">🚫 ไม่ใส่</button>
-            <button type="button" data-sticker="✨" class="sticker-btn w-9 h-9 rounded-lg bg-white/20 border border-amber-300 text-lg">✨</button>
-            <button type="button" data-sticker="❄️" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">❄️</button>
-            <button type="button" data-sticker="🎅" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🎅</button>
-            <button type="button" data-sticker="🤶" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🤶</button>
-            <button type="button" data-sticker="🦌" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🦌</button>
-            <button type="button" data-sticker="⛄" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">⛄</button>
-            <button type="button" data-sticker="💖" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">💖</button>
-            <button type="button" data-sticker="🤍" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🤍</button>
-            <button type="button" data-sticker="🍀" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🍀</button>
-            <button type="button" data-sticker="🎄" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🎄</button>
-            <button type="button" data-sticker="🎁" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🎁</button>
-            <button type="button" data-sticker="🔔" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🔔</button>
-            <button type="button" data-sticker="🕯️" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🕯️</button>
-            <button type="button" data-sticker="🎀" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🎀</button>
-            <button type="button" data-sticker="🌟" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🌟</button>
-            <button type="button" data-sticker="🍪" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🍪</button>
-            <button type="button" data-sticker="🥛" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🥛</button>
-            <button type="button" data-sticker="🎵" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🎵</button>
+            <button type="button" data-sticker="" class="sticker-btn px-2.5 h-9 rounded-lg bg-white/10 border border-transparent text-xs font-medium text-white/90 cursor-pointer hover:bg-white/20">🚫 ไม่ใส่</button>
+            <button type="button" data-sticker="✨" class="sticker-btn w-9 h-9 rounded-lg bg-white/20 border border-amber-300 text-lg cursor-pointer hover:bg-white/20">✨</button>
+            <button type="button" data-sticker="❄️" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">❄️</button>
+            <button type="button" data-sticker="🎅" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🎅</button>
+            <button type="button" data-sticker="🤶" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🤶</button>
+            <button type="button" data-sticker="🦌" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🦌</button>
+            <button type="button" data-sticker="⛄" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">⛄</button>
+            <button type="button" data-sticker="💖" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">💖</button>
+            <button type="button" data-sticker="🤍" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🤍</button>
+            <button type="button" data-sticker="🍀" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🍀</button>
+            <button type="button" data-sticker="🎄" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🎄</button>
+            <button type="button" data-sticker="🎁" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🎁</button>
+            <button type="button" data-sticker="🔔" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🔔</button>
+            <button type="button" data-sticker="🕯️" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🕯️</button>
+            <button type="button" data-sticker="🎀" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🎀</button>
+            <button type="button" data-sticker="🌟" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🌟</button>
+            <button type="button" data-sticker="🍪" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🍪</button>
+            <button type="button" data-sticker="🥛" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🥛</button>
+            <button type="button" data-sticker="🎵" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg cursor-pointer hover:bg-white/20">🎵</button>
           </div>
         </div>
 
-        <button id="submitWishBtn" onclick="submitWish()" class="w-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-emerald-950 font-bold py-2.5 rounded-2xl shadow-lg transition cursor-pointer mt-2">
+        <button
+          id="submitWishBtn"
+          type="button"
+          class="w-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 disabled:opacity-60 disabled:cursor-not-allowed text-emerald-950 font-bold py-2.5 rounded-2xl shadow-lg transition cursor-pointer mt-2"
+        >
           แขวนคำอวยพรบนบอร์ด 🎄
         </button>
       </div>
@@ -200,19 +534,34 @@
   </div>
 
   <!-- Read Wish Modal -->
-  <div id="readModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeReadModal(event)">
-    <div class="glass bg-[#0f2e20]/95 rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-amber-200/40 text-center relative" onclick="event.stopPropagation()">
-      <button onclick="closeReadModal()" class="absolute top-3 right-4 text-white/70 hover:text-white text-2xl">&times;</button>
+  <div id="readModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="readAuthor">
+    <div class="bg-[#0f2e20]/95 rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-amber-200/40 text-center relative">
+      <button id="closeReadBtn" type="button" aria-label="ปิดคำอวยพร" class="absolute top-3 right-4 text-white/70 hover:text-white text-2xl cursor-pointer">&times;</button>
+      <div id="readMineBadge" class="hidden mb-2">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-400/20 border border-amber-300/60 text-amber-200">⭐ คำอวยพรของคุณ</span>
+      </div>
       <div id="readIcon" class="flex justify-center mb-3"></div>
-      <p id="readText" class="text-base text-white leading-relaxed mb-4 whitespace-pre-wrap"></p>
-      <p id="readAuthor" class="text-sm font-semibold text-amber-200"></p>
+      <p id="readText" class="text-sm sm:text-base text-white leading-relaxed mb-4 whitespace-pre-wrap break-words"></p>
+      <p id="readAuthor" class="text-sm font-semibold text-amber-200 break-words"></p>
+      <p id="readTime" class="text-[11px] text-emerald-100/70 mt-1"></p>
     </div>
   </div>
 
   <!-- Firebase SDK (Modular v10) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      doc,
+      updateDoc,
+      serverTimestamp,
+      query,
+      orderBy,
+      limit
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC_VL2HVsfS3M5XIXMfDau_khn6ZltYArw",
@@ -224,264 +573,1088 @@
       measurementId: "G-12LYKCRH63"
     };
 
+    // Constants & Validation Whitelists (XSS Protection)
+    const ALLOWED_SHAPES = new Set(["bow", "drop", "clover", "bauble", "star", "heart", "tree", "gift", "sock", "bell"]);
+    const ALLOWED_STICKERS = new Set(["", "✨", "❄️", "🎅", "🤶", "🦌", "⛄", "💖", "🤍", "🍀", "🎄", "🎁", "🔔", "🕯️", "🎀", "🌟", "🍪", "🥛", "🎵"]);
+    const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+    const MAX_WISHES = 200;
+    const SUBMIT_COOLDOWN_MS = 30000;
+    const MY_WISHES_KEY = "aungpao_my_wish_ids";
+    const LAST_SUBMIT_KEY = "aungpao_last_submit_ts";
+    const DEFAULT_AUTHOR = "แฟนคลับ CLO'VER";
+
+    const safeShape = (s) => (ALLOWED_SHAPES.has(s) ? s : "bow");
+    const safeColor = (c) => (typeof c === "string" && HEX_COLOR_RE.test(c) ? c : "#ef4444");
+    const safeSticker = (st) => (ALLOWED_STICKERS.has(st) ? st : "");
+    const clamp = (num, min, max, fallback) => {
+      const n = Number(num);
+      return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+    };
+
+    // Safe localStorage Helpers
+    function loadMyWishIds() {
+      try {
+        const raw = localStorage.getItem(MY_WISHES_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveMyWishId(id) {
+      myWishIds.add(id);
+      try {
+        localStorage.setItem(MY_WISHES_KEY, JSON.stringify(Array.from(myWishIds)));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function getLastSubmitTs() {
+      try {
+        return Number(localStorage.getItem(LAST_SUBMIT_KEY)) || 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function setLastSubmitTs(ts) {
+      try {
+        localStorage.setItem(LAST_SUBMIT_KEY, String(ts));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    // DOM References
+    const topControls = document.getElementById("topControls");
+    const board = document.getElementById("board");
+    const treeSilhouetteWrap = document.getElementById("treeSilhouetteWrap");
+    const treeTopperStar = document.getElementById("treeTopperStar");
+    const boardStatus = document.getElementById("boardStatus");
+    const boardStatusEmoji = document.getElementById("boardStatusEmoji");
+    const boardStatusText = document.getElementById("boardStatusText");
+    const listView = document.getElementById("listView");
+    const listGrid = document.getElementById("listGrid");
+    const listEmpty = document.getElementById("listEmpty");
+    const searchInput = document.getElementById("searchInput");
+    const onlyMineBtn = document.getElementById("onlyMineBtn");
+    const viewBoardBtn = document.getElementById("viewBoardBtn");
+    const viewListBtn = document.getElementById("viewListBtn");
+    const treeLayoutBtn = document.getElementById("treeLayoutBtn");
+    const wishCountBadge = document.getElementById("wishCountBadge");
+    const toggleSnowBtn = document.getElementById("toggleSnowBtn");
+    const bottomHint = document.getElementById("bottomHint");
+
+    const writeModal = document.getElementById("writeModal");
+    const openWriteBtn = document.getElementById("openWriteBtn");
+    const closeWriteBtn = document.getElementById("closeWriteBtn");
+    const wishAuthorInput = document.getElementById("wishAuthor");
+    const wishTextInput = document.getElementById("wishText");
+    const charCount = document.getElementById("charCount");
+    const submitWishBtn = document.getElementById("submitWishBtn");
+
+    const previewOrnament = document.getElementById("previewOrnament");
+    const previewAuthor = document.getElementById("previewAuthor");
+    const previewText = document.getElementById("previewText");
+
+    const readModal = document.getElementById("readModal");
+    const closeReadBtn = document.getElementById("closeReadBtn");
+    const readMineBadge = document.getElementById("readMineBadge");
+    const readIcon = document.getElementById("readIcon");
+    const readText = document.getElementById("readText");
+    const readAuthor = document.getElementById("readAuthor");
+    const readTime = document.getElementById("readTime");
+
+    const toastEl = document.getElementById("toast");
+    const toastInner = document.getElementById("toastInner");
+
+    // App State
+    const wishMap = new Map();
+    const localTreePos = new Map(); // Stores temporary Christmas tree positions without writing Firestore
+    const myWishIds = loadMyWishIds();
+    let selectedShape = "bow";
+    let selectedColor = "#ef4444";
+    let selectedSticker = "✨";
+    let currentView = "board";
+    let onlyMineFilter = false;
+    let treeLayoutActive = false;
+    let hasLoadedOnce = false;
+    let toastTimer = null;
+    let treeTransitionTimer = null;
+    let resizeTimer = null;
+    let snowEnabled = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Firebase Init
     let db = null;
+    let wishesCol = null;
     try {
       const app = initializeApp(firebaseConfig);
       db = getFirestore(app);
+      wishesCol = collection(db, "wishes");
     } catch (e) {
       console.warn("เกิดข้อผิดพลาดในการเชื่อมต่อ Firebase", e);
     }
 
-    const wishesCol = db ? collection(db, "wishes") : null;
-    let selectedShape = "bow";
-    let selectedColor = "#ef4444";
-    let selectedSticker = "✨";
+    // Toast Notification
+    function showToast(message, type = "info") {
+      clearTimeout(toastTimer);
+      toastInner.textContent = message;
+      toastInner.className = "px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium shadow-2xl border backdrop-blur-md text-center ";
+      if (type === "success") {
+        toastInner.className += "bg-emerald-900/95 border-emerald-300/60 text-emerald-50";
+      } else if (type === "error") {
+        toastInner.className += "bg-rose-950/95 border-rose-400/60 text-rose-100";
+      } else {
+        toastInner.className += "bg-[#0f2e20]/95 border-amber-300/50 text-amber-100";
+      }
+      toastEl.classList.remove("opacity-0", "translate-y-2");
+      toastEl.classList.add("opacity-100", "translate-y-0");
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("opacity-100", "translate-y-0");
+        toastEl.classList.add("opacity-0", "translate-y-2");
+      }, 3400);
+    }
 
-    // UI Helpers
-    window.openWriteModal = () => {
-      document.getElementById("writeModal").classList.remove("hidden");
-      document.getElementById("writeModal").classList.add("flex");
-    };
-    window.closeWriteModal = () => {
-      document.getElementById("writeModal").classList.add("hidden");
-      document.getElementById("writeModal").classList.remove("flex");
-    };
-    window.closeReadModal = () => {
-      document.getElementById("readModal").classList.add("hidden");
-      document.getElementById("readModal").classList.remove("flex");
-    };
+    // Format Thai Timestamp
+    const thaiDateFmt = new Intl.DateTimeFormat("th-TH", {
+      dateStyle: "medium",
+      timeStyle: "short"
+    });
 
-    // Pickers
-    document.querySelectorAll(".shape-btn").forEach(btn => {
+    function formatWishTime(data, isMine) {
+      if (data.createdAt && typeof data.createdAt.toDate === "function") {
+        try {
+          return thaiDateFmt.format(data.createdAt.toDate());
+        } catch {
+          return "";
+        }
+      }
+      return isMine ? "เพิ่งส่งเมื่อสักครู่" : "";
+    }
+
+    // SVG Markup (only receives validated shape & #RRGGBB hex)
+    function getShapeSVG(shape, color) {
+      const s = safeShape(shape);
+      const c = safeColor(color);
+      if (s === "bow") {
+        return `<svg class="ornament-svg" width="66" height="58" viewBox="0 0 64 56" fill="none">
+          <path d="M32 28C22 10 4 12 6 26C8 38 22 36 32 28Z" fill="${c}" stroke="#fff" stroke-width="2"/>
+          <path d="M32 28C42 10 60 12 58 26C56 38 42 36 32 28Z" fill="${c}" stroke="#fff" stroke-width="2"/>
+          <path d="M29 30L18 52L28 46L32 32Z" fill="${c}" stroke="#fff" stroke-width="2"/>
+          <path d="M35 30L46 52L36 46L32 32Z" fill="${c}" stroke="#fff" stroke-width="2"/>
+          <circle cx="32" cy="28" r="6" fill="#fef08a" stroke="#fff" stroke-width="2"/>
+        </svg>`;
+      }
+      if (s === "drop") {
+        return `<svg class="ornament-svg" width="54" height="66" viewBox="0 0 56 68" fill="none">
+          <path d="M28 4C28 4 6 30 6 44C6 56.15 15.85 64 28 64C40.15 64 50 56.15 50 44C50 30 28 4 28 4Z" fill="${c}" stroke="#fff" stroke-width="2.5"/>
+          <ellipse cx="20" cy="40" rx="4" ry="8" transform="rotate(-20 20 40)" fill="rgba(255,255,255,0.4)"/>
+        </svg>`;
+      }
+      if (s === "clover") {
+        return `<svg class="ornament-svg" width="60" height="60" viewBox="0 0 64 64" fill="none">
+          <circle cx="22" cy="22" r="13" fill="${c}" stroke="#fff" stroke-width="2"/>
+          <circle cx="42" cy="22" r="13" fill="${c}" stroke="#fff" stroke-width="2"/>
+          <circle cx="22" cy="42" r="13" fill="${c}" stroke="#fff" stroke-width="2"/>
+          <circle cx="42" cy="42" r="13" fill="${c}" stroke="#fff" stroke-width="2"/>
+          <circle cx="32" cy="32" r="7" fill="#fef08a"/>
+        </svg>`;
+      }
+      if (s === "bauble") {
+        return `<svg class="ornament-svg" width="56" height="64" viewBox="0 0 58 66" fill="none">
+          <rect x="22" y="4" width="14" height="8" rx="2" fill="#facc15" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="29" cy="36" r="24" fill="${c}" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="21" cy="28" r="5" fill="rgba(255,255,255,0.45)"/>
+        </svg>`;
+      }
+      if (s === "heart") {
+        return `<svg class="ornament-svg" width="60" height="56" viewBox="0 0 64 60" fill="none">
+          <path d="M32 54C32 54 6 38 6 19C6 10 13 4 21 4C26 4 30 7 32 11C34 7 38 4 43 4C51 4 58 10 58 19C58 38 32 54 32 54Z" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse cx="19" cy="18" rx="4" ry="7" transform="rotate(-35 19 18)" fill="rgba(255,255,255,0.35)"/>
+        </svg>`;
+      }
+      if (s === "tree") {
+        return `<svg class="ornament-svg" width="58" height="66" viewBox="0 0 60 68" fill="none">
+          <rect x="24" y="54" width="12" height="10" rx="2" fill="#92400e" stroke="#fff" stroke-width="1.5"/>
+          <path d="M30 10L10 32H20L6 48H20L4 56H56L40 48H54L40 32H50L30 10Z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="30" cy="8" r="5" fill="#facc15" stroke="#fff" stroke-width="1.5"/>
+        </svg>`;
+      }
+      if (s === "gift") {
+        return `<svg class="ornament-svg" width="56" height="58" viewBox="0 0 60 62" fill="none">
+          <rect x="8" y="22" width="44" height="34" rx="4" fill="${c}" stroke="#fff" stroke-width="2"/>
+          <rect x="4" y="14" width="52" height="10" rx="3" fill="${c}" stroke="#fff" stroke-width="2"/>
+          <rect x="26" y="14" width="8" height="42" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
+          <path d="M30 14C24 4 14 6 18 14C22 14 30 14 30 14Z" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
+          <path d="M30 14C36 4 46 6 42 14C38 14 30 14 30 14Z" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
+        </svg>`;
+      }
+      if (s === "sock") {
+        return `<svg class="ornament-svg" width="56" height="64" viewBox="0 0 60 68" fill="none">
+          <path d="M22 14H44V42C44 50 38 56 30 58L18 62C11 64 6 58 8 51C10 45 16 42 22 40V14Z" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="18" y="6" width="30" height="11" rx="4" fill="#f8fafc" stroke="#fff" stroke-width="2"/>
+        </svg>`;
+      }
+      if (s === "bell") {
+        return `<svg class="ornament-svg" width="56" height="62" viewBox="0 0 60 66" fill="none">
+          <circle cx="30" cy="54" r="6.5" fill="#fef08a" stroke="#fff" stroke-width="2"/>
+          <path d="M30 12C18 12 12 22 12 34V43L6 50H54L48 43V34C48 22 42 12 30 12Z" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="30" cy="8" r="4" fill="#facc15" stroke="#fff" stroke-width="1.5"/>
+          <path d="M21 28C21 22 24 19 27 18" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg class="ornament-svg" width="60" height="60" viewBox="0 0 64 64" fill="none">
+        <path d="M32 4L40.5 22L60 24.5L45.5 38L49 58L32 48L15 58L18.5 38L4 24.5L23.5 22L32 4Z" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    // Safe DOM builder for ornament icon + optional cord & sticker
+    function createOrnamentNode(shape, color, sticker, { showCord = false, compact = false } = {}) {
+      const wrap = document.createElement("div");
+      wrap.className = "flex flex-col items-center";
+
+      if (showCord) {
+        const ring = document.createElement("div");
+        ring.className = "w-2 h-2 rounded-full border border-amber-200/80 -mb-0.5";
+        const cord = document.createElement("div");
+        cord.className = "w-[1.5px] h-3.5 bg-gradient-to-b from-amber-100/80 to-amber-300/60 -mb-1 rounded-full";
+        wrap.append(ring, cord);
+      }
+
+      const iconBox = document.createElement("div");
+      iconBox.className = compact ? "relative inline-block scale-75 origin-center" : "relative inline-block";
+      iconBox.innerHTML = getShapeSVG(shape, color);
+
+      const st = safeSticker(sticker);
+      if (st) {
+        const stickerEl = document.createElement("span");
+        stickerEl.className = "absolute -bottom-1 -right-1 text-xl drop-shadow pointer-events-none";
+        stickerEl.textContent = st;
+        iconBox.appendChild(stickerEl);
+      }
+
+      wrap.appendChild(iconBox);
+      return wrap;
+    }
+
+    // Bottom Hint Updater
+    function updateBottomHint() {
+      if (currentView === "list") {
+        bottomHint.textContent = "🔎 แตะที่การ์ดเพื่ออ่านข้อความเต็ม";
+      } else if (treeLayoutActive) {
+        bottomHint.textContent = "🎄 โหมดต้นคริสต์มาส (เฉพาะหน้าจอนี้ ไม่ทับตำแหน่งในบอร์ดจริง) • แตะเพื่ออ่าน";
+      } else {
+        bottomHint.textContent = "✨ แตะเพื่ออ่านคำอวยพร • ลากเพื่อจัดวางตำแหน่งได้ตามใจชอบ";
+      }
+    }
+
+    // Tree Layout Toggle UI
+    function updateTreeButtonUI() {
+      treeLayoutBtn.setAttribute("aria-pressed", String(treeLayoutActive));
+      if (treeLayoutActive) {
+        treeLayoutBtn.className = "rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-semibold shadow-lg transition cursor-pointer flex items-center gap-1 whitespace-nowrap bg-amber-300 text-emerald-950 border border-amber-200 hover:bg-amber-200";
+        treeLayoutBtn.innerHTML = '<span aria-hidden="true">↩️</span><span>คืนตำแหน่งเดิม</span>';
+      } else {
+        treeLayoutBtn.className = "glass rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-medium shadow-lg transition cursor-pointer flex items-center gap-1 whitespace-nowrap text-emerald-50 hover:bg-white/20";
+        treeLayoutBtn.innerHTML = '<span aria-hidden="true">🎄</span><span>จัดทรงต้นไม้</span>';
+      }
+      updateBottomHint();
+    }
+
+    // Trigger temporary smooth transition for layout switching (disabled during dragging)
+    function triggerTreeTransition(durationMs = 780) {
+      clearTimeout(treeTransitionTimer);
+      board.classList.add("tree-transition");
+      treeTransitionTimer = setTimeout(() => {
+        board.classList.remove("tree-transition");
+      }, durationMs);
+    }
+
+    // Build balanced pyramid row counts summing to N (single sharp apex, no awkward sparse last row)
+    function buildTreeRowCounts(n) {
+      if (n <= 0) return [];
+      if (n === 1) return [1];
+      if (n === 2) return [1, 1];
+
+      const rows = [];
+      let used = 0;
+      let nextCap = 1;
+      while (used + nextCap <= n) {
+        rows.push(nextCap);
+        used += nextCap;
+        nextCap++;
+      }
+
+      let rem = n - used;
+      if (rem > 0) {
+        if (rem >= Math.ceil(nextCap * 0.6)) {
+          rows.push(rem);
+        } else {
+          // Distribute extras from bottom row upwards (never widen the apex row 0)
+          let idx = rows.length - 1;
+          while (rem > 0) {
+            rows[idx]++;
+            rem--;
+            idx--;
+            if (idx < 1) idx = rows.length - 1;
+          }
+        }
+      }
+      return rows;
+    }
+
+    // Compute Christmas tree coordinates strictly in memory (never touches Firestore)
+    function computeTreeLayout() {
+      const entries = Array.from(wishMap.entries());
+      const n = entries.length;
+      if (n === 0) return null;
+
+      const boardRect = board.getBoundingClientRect();
+      const boardW = boardRect.width || window.innerWidth;
+      const boardH = boardRect.height || window.innerHeight;
+      const controlsRect = topControls.getBoundingClientRect();
+
+      const headerBottom = Math.max(0, controlsRect.bottom - boardRect.top);
+      const isShort = boardH < 680;
+      const topSafePx = Math.min(boardH * 0.35, headerBottom + (isShort ? 52 : 70));
+      const bottomSafePx = boardH - (isShort ? 88 : 106);
+      const treeHeightPx = Math.max(180, bottomSafePx - topSafePx);
+
+      const rowCounts = buildTreeRowCounts(n);
+      const numRows = rowCounts.length;
+      const maxRowItems = Math.max(...rowCounts);
+
+      // Keep classic pine proportions on desktop while utilizing width neatly on phones
+      const desiredBaseWidth = Math.max(
+        treeHeightPx * 0.78,
+        Math.min(boardW * 0.84, maxRowItems * (boardW < 520 ? 54 : 74))
+      );
+      const baseWidthPx = Math.min(boardW * 0.88, Math.max(Math.min(boardW * 0.72, 260), desiredBaseWidth));
+      const centerX = boardW / 2;
+
+      // Put a star ornament at the apex if available, then keep deterministic order
+      const sorted = entries.sort(([idA, a], [idB, b]) => {
+        const starA = safeShape(a.shape) === "star" ? 1 : 0;
+        const starB = safeShape(b.shape) === "star" ? 1 : 0;
+        if (starA !== starB) return starB - starA;
+        const mineA = myWishIds.has(idA) ? 1 : 0;
+        const mineB = myWishIds.has(idB) ? 1 : 0;
+        if (mineA !== mineB) return mineB - mineA;
+        const tA = a.createdAt?.toMillis?.() ?? 0;
+        const tB = b.createdAt?.toMillis?.() ?? 0;
+        return tB - tA;
+      });
+
+      const positions = new Map();
+      let cursor = 0;
+
+      for (let r = 0; r < numRows; r++) {
+        const count = rowCounts[r];
+        const t = numRows === 1 ? 0 : r / (numRows - 1);
+        const rowCenterY = topSafePx + t * treeHeightPx;
+        const halfWidthPx = numRows === 1
+          ? 0
+          : (baseWidthPx / 2) * Math.pow(t, 0.94);
+
+        // Gentle downward arc per row so ornaments drape like festive garland
+        const archPx = count > 1 ? Math.min(18, 6 + t * 12) : 0;
+
+        for (let c = 0; c < count; c++) {
+          const [id] = sorted[cursor++];
+          const normX = count === 1 ? 0 : (c / (count - 1)) * 2 - 1; // -1..1
+          const px = centerX + normX * halfWidthPx;
+          const py = rowCenterY + (normX * normX) * archPx;
+
+          positions.set(id, {
+            x: clamp((px / boardW) * 100, 6, 94, 50),
+            y: clamp((py / boardH) * 100, 18, 88, 50)
+          });
+        }
+      }
+
+      // Compute backdrop tree silhouette box to frame the ornaments
+      const padTop = Math.min(54, Math.max(32, treeHeightPx * 0.12));
+      const padBottom = Math.min(48, Math.max(28, treeHeightPx * 0.1));
+      const padSide = Math.min(64, Math.max(34, baseWidthPx * 0.14));
+      const silhouetteWidth = Math.min(boardW * 0.96, baseWidthPx + padSide * 2);
+      const silhouetteTop = Math.max(headerBottom + 24, topSafePx - padTop);
+      const silhouetteHeight = Math.max(200, (bottomSafePx + padBottom) - silhouetteTop);
+
+      // Show topper star slightly higher or compactly if near the header
+      const starSize = isShort || boardW < 420 ? 34 : 44;
+      const starTop = Math.max(-starSize * 0.65, -starSize + 8);
+
+      // Scale ornaments gracefully when many wishes are arranged in one tree
+      let scale = 1;
+      if (n > 85) scale = 0.56;
+      else if (n > 50) scale = 0.66;
+      else if (n > 28) scale = 0.76;
+      else if (n > 15) scale = 0.86;
+      if (boardW < 480) scale = Math.max(0.54, scale * 0.86);
+
+      return {
+        positions,
+        scale,
+        dense: scale < 0.78,
+        silhouette: {
+          left: centerX,
+          top: silhouetteTop,
+          width: silhouetteWidth,
+          height: silhouetteHeight,
+          starSize,
+          starTop
+        }
+      };
+    }
+
+    function applyTreeLayout({ animate = true, preserveManualOffsets = false } = {}) {
+      const layout = computeTreeLayout();
+      if (!layout) return;
+
+      if (animate) triggerTreeTransition();
+
+      board.classList.add("tree-mode");
+      board.classList.toggle("board-dense", layout.dense);
+      board.style.setProperty("--tree-scale", layout.scale.toFixed(2));
+
+      // Update silhouette backdrop
+      const { left, top, width, height, starSize, starTop } = layout.silhouette;
+      treeSilhouetteWrap.style.left = `${left}px`;
+      treeSilhouetteWrap.style.top = `${top}px`;
+      treeSilhouetteWrap.style.width = `${width}px`;
+      treeSilhouetteWrap.style.height = `${height}px`;
+      treeTopperStar.style.width = `${starSize}px`;
+      treeTopperStar.style.height = `${starSize}px`;
+      treeTopperStar.style.top = `${starTop}px`;
+
+      layout.positions.forEach((pos, id) => {
+        if (!preserveManualOffsets || !localTreePos.has(id)) {
+          localTreePos.set(id, pos);
+        }
+        const target = localTreePos.get(id);
+        const el = document.getElementById(`wish-${id}`);
+        if (el && el.dataset.dragging !== "true") {
+          el.style.left = `${target.x.toFixed(2)}%`;
+          el.style.top = `${target.y.toFixed(2)}%`;
+        }
+      });
+    }
+
+    function restoreOriginalLayout() {
+      treeLayoutActive = false;
+      localTreePos.clear();
+      triggerTreeTransition();
+
+      board.classList.remove("tree-mode", "board-dense");
+      board.style.setProperty("--tree-scale", "1");
+
+      wishMap.forEach((data, id) => {
+        const el = document.getElementById(`wish-${id}`);
+        if (el && el.dataset.dragging !== "true") {
+          el.style.left = `${clamp(data.x, 6, 94, 50)}%`;
+          el.style.top = `${clamp(data.y, 20, 86, 52)}%`;
+        }
+      });
+
+      updateTreeButtonUI();
+      showToast("คืนตำแหน่งเดิมจากบอร์ดแล้ว ✨", "info");
+    }
+
+    function toggleTreeLayout() {
+      if (wishMap.size === 0) {
+        showToast("ยังไม่มีคำอวยพรบนบอร์ดให้จัดเรียง 🎄", "info");
+        return;
+      }
+
+      if (treeLayoutActive) {
+        restoreOriginalLayout();
+        return;
+      }
+
+      treeLayoutActive = true;
+      localTreePos.clear();
+      if (currentView !== "board") {
+        setView("board");
+      }
+      updateTreeButtonUI();
+
+      // Wait one frame so board has real rendered dimensions before computing layout
+      requestAnimationFrame(() => {
+        applyTreeLayout({ animate: true, preserveManualOffsets: false });
+      });
+
+      showToast("จัดเรียงเป็นต้นคริสต์มาสแล้ว (เฉพาะหน้าจอนี้ ยังไม่ทับ Firestore) 🎄", "success");
+    }
+
+    // Live Preview Updater
+    function updateLivePreview() {
+      previewOrnament.replaceChildren(
+        createOrnamentNode(selectedShape, selectedColor, selectedSticker, { showCord: true, compact: true })
+      );
+      previewAuthor.textContent = wishAuthorInput.value.trim() || DEFAULT_AUTHOR;
+      previewText.textContent = wishTextInput.value.trim() || "ข้อความอวยพรของคุณจะแสดงตรงนี้...";
+      charCount.textContent = `${wishTextInput.value.length}/200`;
+    }
+
+    // Modal Helpers
+    function openWriteModal() {
+      updateLivePreview();
+      writeModal.classList.remove("hidden");
+      writeModal.classList.add("flex");
+      wishAuthorInput.focus();
+    }
+
+    function closeWriteModal() {
+      writeModal.classList.add("hidden");
+      writeModal.classList.remove("flex");
+    }
+
+    function openReadModal(data, id) {
+      const isMine = Boolean(id && myWishIds.has(id));
+      readMineBadge.classList.toggle("hidden", !isMine);
+      readIcon.replaceChildren(createOrnamentNode(data.shape, data.color, data.sticker, { showCord: false }));
+      readText.textContent = typeof data.text === "string" ? data.text : "";
+      readAuthor.textContent = `— ${typeof data.author === "string" && data.author.trim() ? data.author.trim() : DEFAULT_AUTHOR}`;
+      const timeStr = formatWishTime(data, isMine);
+      readTime.textContent = timeStr;
+      readTime.classList.toggle("hidden", !timeStr);
+      readModal.classList.remove("hidden");
+      readModal.classList.add("flex");
+      closeReadBtn.focus();
+    }
+
+    function closeReadModal() {
+      readModal.classList.add("hidden");
+      readModal.classList.remove("flex");
+    }
+
+    // View Switcher
+    function setView(view) {
+      currentView = view;
+      const isList = view === "list";
+      listView.classList.toggle("hidden", !isList);
+      board.classList.toggle("hidden", isList);
+      updateBottomHint();
+
+      viewBoardBtn.setAttribute("aria-pressed", String(!isList));
+      viewListBtn.setAttribute("aria-pressed", String(isList));
+      if (isList) {
+        viewListBtn.className = "px-2.5 sm:px-3 py-1 rounded-full font-medium transition cursor-pointer bg-amber-300 text-emerald-950";
+        viewBoardBtn.className = "px-2.5 sm:px-3 py-1 rounded-full font-medium transition cursor-pointer text-emerald-50/90 hover:bg-white/10";
+        renderListView();
+      } else {
+        viewBoardBtn.className = "px-2.5 sm:px-3 py-1 rounded-full font-medium transition cursor-pointer bg-amber-300 text-emerald-950";
+        viewListBtn.className = "px-2.5 sm:px-3 py-1 rounded-full font-medium transition cursor-pointer text-emerald-50/90 hover:bg-white/10";
+        if (treeLayoutActive) {
+          requestAnimationFrame(() => applyTreeLayout({ animate: false, preserveManualOffsets: true }));
+        }
+      }
+    }
+
+    // Snowfall Setup & Toggle
+    const snowContainer = document.getElementById("snowContainer");
+    for (let i = 0; i < 32; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      flake.textContent = ["❄", "❅", "✦", "•"][Math.floor(Math.random() * 4)];
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.fontSize = `${8 + Math.random() * 13}px`;
+      flake.style.animationDuration = `${7 + Math.random() * 9}s`;
+      flake.style.animationDelay = `${Math.random() * 8}s`;
+      snowContainer.appendChild(flake);
+    }
+
+    function applySnowState() {
+      document.body.classList.toggle("snow-off", !snowEnabled);
+      toggleSnowBtn.setAttribute("aria-pressed", String(snowEnabled));
+      toggleSnowBtn.style.opacity = snowEnabled ? "1" : "0.55";
+    }
+    applySnowState();
+
+    // Update Counter & Board Empty/Loading Status
+    function updateStatusUI() {
+      const count = wishMap.size;
+      if (!db) {
+        wishCountBadge.textContent = "ออฟไลน์";
+        boardStatus.classList.remove("hidden");
+        boardStatusEmoji.classList.remove("animate-pulse");
+        boardStatusEmoji.textContent = "⚠️";
+        boardStatusText.textContent = "ไม่สามารถเชื่อมต่อ Firebase ได้ กรุณาลองใหม่อีกครั้ง";
+        return;
+      }
+
+      if (!hasLoadedOnce) {
+        wishCountBadge.textContent = "กำลังโหลด...";
+        return;
+      }
+
+      wishCountBadge.textContent = count >= MAX_WISHES ? `${count}+ คำอวยพร` : `${count} คำอวยพร`;
+      if (count === 0) {
+        boardStatus.classList.remove("hidden");
+        boardStatusEmoji.classList.remove("animate-pulse");
+        boardStatusEmoji.textContent = "🎁";
+        boardStatusText.textContent = "ยังไม่มีคำอวยพรบนบอร์ด มาแขวนคำอวยพรแรกกันเถอะ!";
+      } else {
+        boardStatus.classList.add("hidden");
+      }
+    }
+
+    // Build / Update Wish Ornament on Board
+    function buildInnerContent(el, id, data) {
+      const author = typeof data.author === "string" && data.author.trim() ? data.author.trim() : DEFAULT_AUTHOR;
+      const isMine = myWishIds.has(id);
+      const sig = `${safeShape(data.shape)}|${safeColor(data.color)}|${safeSticker(data.sticker)}|${author}|${isMine}`;
+
+      if (el.dataset.sig === sig) return;
+      el.dataset.sig = sig;
+      el.classList.toggle("is-mine", isMine);
+      el.setAttribute("aria-label", `คำอวยพรจาก ${author}`);
+
+      const floatInner = el.querySelector(".wish-float-inner") || document.createElement("div");
+      if (!floatInner.className) {
+        floatInner.className = "wish-float-inner";
+        const dur = `${(3.6 + Math.random() * 3.4).toFixed(2)}s`;
+        const delay = `${(-Math.random() * 5).toFixed(2)}s`;
+        const floatX = `${((Math.random() > 0.5 ? 1 : -1) * (4 + Math.random() * 7)).toFixed(1)}px`;
+        floatInner.style.setProperty("--float-dur", dur);
+        floatInner.style.setProperty("--float-delay", delay);
+        floatInner.style.setProperty("--float-x", floatX);
+      }
+
+      const ornament = createOrnamentNode(data.shape, data.color, data.sticker, { showCord: true });
+      const label = document.createElement("div");
+      label.className = "wish-label";
+      label.textContent = isMine ? `★ ${author}` : author;
+
+      floatInner.replaceChildren(ornament, label);
+      if (!floatInner.parentNode) {
+        el.appendChild(floatInner);
+      }
+    }
+
+    function upsertBoardWish(id, data) {
+      let el = document.getElementById(`wish-${id}`);
+      const isNew = !el;
+      if (isNew) {
+        el = document.createElement("div");
+        el.id = `wish-${id}`;
+        el.className = "wish-item";
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        board.appendChild(el);
+        makeDraggable(el, id);
+      }
+
+      buildInnerContent(el, id, data);
+
+      if (el.dataset.dragging !== "true" && !treeLayoutActive) {
+        const x = clamp(data.x, 6, 94, 50);
+        const y = clamp(data.y, 20, 86, 52);
+        el.style.left = `${x}%`;
+        el.style.top = `${y}%`;
+      }
+    }
+
+    function removeBoardWish(id) {
+      const el = document.getElementById(`wish-${id}`);
+      if (el) el.remove();
+      localTreePos.delete(id);
+    }
+
+    // Pointer Events Dragging (Zero Window Listener Leaks)
+    function makeDraggable(el, id) {
+      el.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch {
+          // Safe fallback if pointer capture unavailable
+        }
+        el.dataset.dragging = "true";
+
+        const boardRect = board.getBoundingClientRect();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origX = parseFloat(el.style.left) || 50;
+        const origY = parseFloat(el.style.top) || 52;
+        let moved = false;
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!moved && Math.hypot(dx, dy) > 6) moved = true;
+          if (!moved) return;
+
+          const newX = clamp(origX + (dx / boardRect.width) * 100, 6, 94, origX);
+          const newY = clamp(origY + (dy / boardRect.height) * 100, 18, 88, origY);
+          el.style.left = `${newX.toFixed(2)}%`;
+          el.style.top = `${newY.toFixed(2)}%`;
+        };
+
+        const cleanup = (ev) => {
+          try {
+            if (el.hasPointerCapture(ev.pointerId)) el.releasePointerCapture(ev.pointerId);
+          } catch {
+            // Ignore
+          }
+          el.removeEventListener("pointermove", onMove);
+          el.removeEventListener("pointerup", onUp);
+          el.removeEventListener("pointercancel", onCancel);
+          delete el.dataset.dragging;
+        };
+
+        const onCancel = (ev) => {
+          el.style.left = `${origX}%`;
+          el.style.top = `${origY}%`;
+          cleanup(ev);
+        };
+
+        const onUp = async (ev) => {
+          cleanup(ev);
+          const latest = wishMap.get(id);
+          if (!moved) {
+            if (latest) openReadModal(latest, id);
+            return;
+          }
+
+          const finalX = parseFloat(el.style.left);
+          const finalY = parseFloat(el.style.top);
+          if (Math.abs(finalX - origX) < 0.25 && Math.abs(finalY - origY) < 0.25) return;
+
+          // In Tree Mode: adjust position locally ONLY without overwriting Firestore
+          if (treeLayoutActive) {
+            localTreePos.set(id, { x: finalX, y: finalY });
+            return;
+          }
+
+          if (latest) {
+            wishMap.set(id, { ...latest, x: finalX, y: finalY });
+          }
+          if (db) {
+            try {
+              await updateDoc(doc(db, "wishes", id), { x: finalX, y: finalY });
+            } catch (err) {
+              console.error("Update position failed:", err);
+              showToast("บันทึกตำแหน่งลงบอร์ดส่วนกลางไม่สำเร็จ", "error");
+            }
+          }
+        };
+
+        el.addEventListener("pointermove", onMove);
+        el.addEventListener("pointerup", onUp);
+        el.addEventListener("pointercancel", onCancel);
+      });
+
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          const latest = wishMap.get(id);
+          if (latest) openReadModal(latest, id);
+        }
+      });
+    }
+
+    // Searchable List View Renderer
+    function renderListView() {
+      const q = searchInput.value.trim().toLowerCase();
+      const entries = Array.from(wishMap.entries())
+        .filter(([id, data]) => {
+          if (onlyMineFilter && !myWishIds.has(id)) return false;
+          if (!q) return true;
+          const author = (data.author || "").toLowerCase();
+          const text = (data.text || "").toLowerCase();
+          return author.includes(q) || text.includes(q);
+        })
+        .sort(([idA, a], [idB, b]) => {
+          const tA = a.createdAt?.toMillis?.() ?? (myWishIds.has(idA) ? Date.now() : 0);
+          const tB = b.createdAt?.toMillis?.() ?? (myWishIds.has(idB) ? Date.now() : 0);
+          return tB - tA;
+        });
+
+      listGrid.replaceChildren();
+      if (entries.length === 0) {
+        listEmpty.textContent = wishMap.size === 0
+          ? "ยังไม่มีคำอวยพรบนบอร์ด มาเป็นคนแรกกันเถอะ! 🎄"
+          : onlyMineFilter && myWishIds.size === 0
+            ? "คุณยังไม่ได้ส่งคำอวยพรจากอุปกรณ์นี้"
+            : "ไม่พบคำอวยพรที่ตรงกับคำค้นหา 🍀";
+        listEmpty.classList.remove("hidden");
+        return;
+      }
+
+      listEmpty.classList.add("hidden");
+      const frag = document.createDocumentFragment();
+      for (const [id, data] of entries) {
+        const isMine = myWishIds.has(id);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `glass text-left rounded-2xl p-3.5 transition cursor-pointer hover:bg-white/15 flex items-start gap-3 shadow-lg ${
+          isMine ? "border-amber-300/70 ring-1 ring-amber-300/40" : ""
+        }`;
+
+        const iconWrap = document.createElement("div");
+        iconWrap.className = "shrink-0 w-14 flex justify-center -my-1";
+        iconWrap.appendChild(createOrnamentNode(data.shape, data.color, data.sticker, { compact: true }));
+
+        const body = document.createElement("div");
+        body.className = "min-w-0 flex-1";
+
+        const head = document.createElement("div");
+        head.className = "flex items-center justify-between gap-2 mb-1";
+
+        const authorEl = document.createElement("span");
+        authorEl.className = "text-xs font-semibold text-amber-200 truncate";
+        authorEl.textContent = isMine ? `★ ${data.author || DEFAULT_AUTHOR}` : (data.author || DEFAULT_AUTHOR);
+
+        const timeText = formatWishTime(data, isMine);
+        head.appendChild(authorEl);
+        if (timeText) {
+          const timeEl = document.createElement("span");
+          timeEl.className = "text-[10px] text-emerald-100/60 whitespace-nowrap shrink-0";
+          timeEl.textContent = timeText;
+          head.appendChild(timeEl);
+        }
+
+        const msgEl = document.createElement("p");
+        msgEl.className = "text-xs sm:text-sm text-white/95 line-clamp-3 break-words leading-relaxed";
+        msgEl.textContent = typeof data.text === "string" ? data.text : "";
+
+        body.append(head, msgEl);
+        card.append(iconWrap, body);
+        card.addEventListener("click", () => openReadModal(data, id));
+        frag.appendChild(card);
+      }
+      listGrid.appendChild(frag);
+    }
+
+    // Submit Wish to Firestore
+    async function submitWish() {
+      const text = wishTextInput.value.trim();
+      const author = wishAuthorInput.value.trim() || DEFAULT_AUTHOR;
+      if (!text) {
+        showToast("กรุณาพิมพ์ข้อความอวยพรก่อนนะครับ", "error");
+        wishTextInput.focus();
+        return;
+      }
+      if (!wishesCol) {
+        showToast("ไม่สามารถเชื่อมต่อ Firebase ได้ครับ", "error");
+        return;
+      }
+
+      const elapsed = Date.now() - getLastSubmitTs();
+      if (elapsed < SUBMIT_COOLDOWN_MS) {
+        const waitSec = Math.ceil((SUBMIT_COOLDOWN_MS - elapsed) / 1000);
+        showToast(`กรุณารออีก ${waitSec} วินาทีก่อนส่งคำอวยพรถัดไป`, "info");
+        return;
+      }
+
+      submitWishBtn.disabled = true;
+      submitWishBtn.textContent = "กำลังส่งคำอวยพร...";
+
+      try {
+        const x = Number((10 + Math.random() * 80).toFixed(2));
+        const y = Number((22 + Math.random() * 58).toFixed(2));
+        const docRef = await addDoc(wishesCol, {
+          author,
+          text,
+          shape: safeShape(selectedShape),
+          color: safeColor(selectedColor),
+          sticker: safeSticker(selectedSticker),
+          x,
+          y,
+          createdAt: serverTimestamp()
+        });
+
+        saveMyWishId(docRef.id);
+        setLastSubmitTs(Date.now());
+
+        const added = wishMap.get(docRef.id);
+        if (added) {
+          upsertBoardWish(docRef.id, added);
+          if (treeLayoutActive && currentView === "board") {
+            applyTreeLayout({ animate: true, preserveManualOffsets: false });
+          }
+        }
+        if (currentView === "list") renderListView();
+
+        wishAuthorInput.value = "";
+        wishTextInput.value = "";
+        updateLivePreview();
+        closeWriteModal();
+        showToast("แขวนคำอวยพรเรียบร้อยแล้ว! 🎄", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("ส่งคำอวยพรไม่สำเร็จ กรุณาลองอีกครั้ง", "error");
+      } finally {
+        submitWishBtn.disabled = false;
+        submitWishBtn.textContent = "แขวนคำอวยพรบนบอร์ด 🎄";
+      }
+    }
+
+    // Bind UI Events (No inline onclick)
+    openWriteBtn.addEventListener("click", openWriteModal);
+    closeWriteBtn.addEventListener("click", closeWriteModal);
+    closeReadBtn.addEventListener("click", closeReadModal);
+    submitWishBtn.addEventListener("click", submitWish);
+    treeLayoutBtn.addEventListener("click", toggleTreeLayout);
+
+    writeModal.addEventListener("click", (e) => {
+      if (e.target === writeModal) closeWriteModal();
+    });
+    readModal.addEventListener("click", (e) => {
+      if (e.target === readModal) closeReadModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!writeModal.classList.contains("hidden")) closeWriteModal();
+        if (!readModal.classList.contains("hidden")) closeReadModal();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (!treeLayoutActive || currentView !== "board") return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        applyTreeLayout({ animate: true, preserveManualOffsets: false });
+      }, 150);
+    });
+
+    viewBoardBtn.addEventListener("click", () => setView("board"));
+    viewListBtn.addEventListener("click", () => setView("list"));
+    searchInput.addEventListener("input", () => {
+      if (currentView === "list") renderListView();
+    });
+
+    onlyMineBtn.addEventListener("click", () => {
+      onlyMineFilter = !onlyMineFilter;
+      onlyMineBtn.setAttribute("aria-pressed", String(onlyMineFilter));
+      onlyMineBtn.className = onlyMineFilter
+        ? "px-3.5 py-2 rounded-xl text-xs font-medium border border-amber-300 bg-amber-300/20 text-amber-100 transition cursor-pointer whitespace-nowrap shrink-0"
+        : "px-3.5 py-2 rounded-xl text-xs font-medium border border-white/20 bg-white/10 text-emerald-100 hover:bg-white/20 transition cursor-pointer whitespace-nowrap shrink-0";
+      renderListView();
+    });
+
+    toggleSnowBtn.addEventListener("click", () => {
+      snowEnabled = !snowEnabled;
+      applySnowState();
+    });
+
+    wishAuthorInput.addEventListener("input", updateLivePreview);
+    wishTextInput.addEventListener("input", updateLivePreview);
+
+    document.querySelectorAll(".shape-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".shape-btn").forEach(b => b.className = "shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl");
-        btn.className = "shape-btn p-2 rounded-xl bg-white/20 border-2 border-amber-300 text-2xl";
-        selectedShape = btn.dataset.shape;
+        document.querySelectorAll(".shape-btn").forEach((b) => {
+          b.className = "shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20";
+        });
+        btn.className = "shape-btn p-2 rounded-xl bg-white/20 border-2 border-amber-300 text-xl sm:text-2xl cursor-pointer transition hover:bg-white/20";
+        selectedShape = safeShape(btn.dataset.shape);
+        updateLivePreview();
       });
     });
 
-    document.querySelectorAll(".color-btn").forEach(btn => {
+    document.querySelectorAll(".color-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("border-white", "ring-2", "ring-amber-300"));
-        document.querySelectorAll(".color-btn").forEach(b => b.classList.add("border-transparent"));
+        document.querySelectorAll(".color-btn").forEach((b) => {
+          b.classList.remove("border-white", "ring-2", "ring-amber-300");
+          b.classList.add("border-transparent");
+        });
         btn.classList.remove("border-transparent");
         btn.classList.add("border-white", "ring-2", "ring-amber-300");
-        selectedColor = btn.dataset.color;
+        selectedColor = safeColor(btn.dataset.color);
+        updateLivePreview();
       });
     });
 
-    document.querySelectorAll(".sticker-btn").forEach(btn => {
+    document.querySelectorAll(".sticker-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".sticker-btn").forEach(b => {
+        document.querySelectorAll(".sticker-btn").forEach((b) => {
           b.classList.remove("bg-white/20", "border-amber-300");
           b.classList.add("bg-white/10", "border-transparent");
         });
         btn.classList.remove("bg-white/10", "border-transparent");
         btn.classList.add("bg-white/20", "border-amber-300");
-        selectedSticker = btn.dataset.sticker;
+        selectedSticker = safeSticker(btn.dataset.sticker);
+        updateLivePreview();
       });
     });
 
-    // SVG Shapes (9 Shapes)
-    function getShapeSVG(shape, color, sticker) {
-      let svg = "";
-      if (shape === "bow") {
-        svg = `<svg width="68" height="60" viewBox="0 0 64 56" fill="none">
-          <path d="M32 28C22 10 4 12 6 26C8 38 22 36 32 28Z" fill="${color}" stroke="#fff" stroke-width="2"/>
-          <path d="M32 28C42 10 60 12 58 26C56 38 42 36 32 28Z" fill="${color}" stroke="#fff" stroke-width="2"/>
-          <path d="M29 30L18 52L28 46L32 32Z" fill="${color}" stroke="#fff" stroke-width="2"/>
-          <path d="M35 30L46 52L36 46L32 32Z" fill="${color}" stroke="#fff" stroke-width="2"/>
-          <circle cx="32" cy="28" r="6" fill="#fef08a" stroke="#fff" stroke-width="2"/>
-        </svg>`;
-      } else if (shape === "drop") {
-        svg = `<svg width="56" height="68" viewBox="0 0 56 68" fill="none">
-          <path d="M28 4C28 4 6 30 6 44C6 56.15 15.85 64 28 64C40.15 64 50 56.15 50 44C50 30 28 4 28 4Z" fill="${color}" stroke="#fff" stroke-width="2.5"/>
-          <ellipse cx="20" cy="40" rx="4" ry="8" transform="rotate(-20 20 40)" fill="rgba(255,255,255,0.4)"/>
-        </svg>`;
-      } else if (shape === "clover") {
-        svg = `<svg width="62" height="62" viewBox="0 0 64 64" fill="none">
-          <circle cx="22" cy="22" r="13" fill="${color}" stroke="#fff" stroke-width="2"/>
-          <circle cx="42" cy="22" r="13" fill="${color}" stroke="#fff" stroke-width="2"/>
-          <circle cx="22" cy="42" r="13" fill="${color}" stroke="#fff" stroke-width="2"/>
-          <circle cx="42" cy="42" r="13" fill="${color}" stroke="#fff" stroke-width="2"/>
-          <circle cx="32" cy="32" r="7" fill="#fef08a"/>
-        </svg>`;
-      } else if (shape === "bauble") {
-        svg = `<svg width="58" height="66" viewBox="0 0 58 66" fill="none">
-          <rect x="22" y="4" width="14" height="8" rx="2" fill="#facc15" stroke="#fff" stroke-width="1.5"/>
-          <circle cx="29" cy="36" r="24" fill="${color}" stroke="#fff" stroke-width="2.5"/>
-          <circle cx="21" cy="28" r="5" fill="rgba(255,255,255,0.45)"/>
-        </svg>`;
-      } else if (shape === "heart") {
-        svg = `<svg width="62" height="58" viewBox="0 0 64 60" fill="none">
-          <path d="M32 54C32 54 6 38 6 19C6 10 13 4 21 4C26 4 30 7 32 11C34 7 38 4 43 4C51 4 58 10 58 19C58 38 32 54 32 54Z" fill="${color}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-          <ellipse cx="19" cy="18" rx="4" ry="7" transform="rotate(-35 19 18)" fill="rgba(255,255,255,0.35)"/>
-        </svg>`;
-      } else if (shape === "tree") {
-        svg = `<svg width="60" height="68" viewBox="0 0 60 68" fill="none">
-          <rect x="24" y="54" width="12" height="10" rx="2" fill="#92400e" stroke="#fff" stroke-width="1.5"/>
-          <path d="M30 10L10 32H20L6 48H20L4 56H56L40 48H54L40 32H50L30 10Z" fill="${color}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="30" cy="8" r="5" fill="#facc15" stroke="#fff" stroke-width="1.5"/>
-        </svg>`;
-      } else if (shape === "gift") {
-        svg = `<svg width="58" height="60" viewBox="0 0 60 62" fill="none">
-          <rect x="8" y="22" width="44" height="34" rx="4" fill="${color}" stroke="#fff" stroke-width="2"/>
-          <rect x="4" y="14" width="52" height="10" rx="3" fill="${color}" stroke="#fff" stroke-width="2"/>
-          <rect x="26" y="14" width="8" height="42" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
-          <path d="M30 14C24 4 14 6 18 14C22 14 30 14 30 14Z" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
-          <path d="M30 14C36 4 46 6 42 14C38 14 30 14 30 14Z" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
-        </svg>`;
-      } else if (shape === "sock") {
-        svg = `<svg width="58" height="66" viewBox="0 0 60 68" fill="none">
-          <path d="M22 14H44V42C44 50 38 56 30 58L18 62C11 64 6 58 8 51C10 45 16 42 22 40V14Z" fill="${color}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-          <rect x="18" y="6" width="30" height="11" rx="4" fill="#f8fafc" stroke="#fff" stroke-width="2"/>
-        </svg>`;
-      } else {
-        svg = `<svg width="62" height="62" viewBox="0 0 64 64" fill="none">
-          <path d="M32 4L40.5 22L60 24.5L45.5 38L49 58L32 48L15 58L18.5 38L4 24.5L23.5 22L32 4Z" fill="${color}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-        </svg>`;
-      }
-      const stickerHtml = sticker ? `<span class="absolute -bottom-1 -right-1 text-xl drop-shadow">${sticker}</span>` : "";
-      return `<div class="relative inline-block">${svg}${stickerHtml}</div>`;
-    }
-
-    // Submit Wish to Firestore
-    window.submitWish = async () => {
-      const author = document.getElementById("wishAuthor").value.trim() || "แฟนคลับ CLO'VER";
-      const text = document.getElementById("wishText").value.trim();
-      if (!text) return alert("กรุณาพิมพ์ข้อความอวยพรก่อนนะครับ");
-      if (!wishesCol) return alert("ไม่สามารถเชื่อมต่อ Firebase ได้ครับ");
-
-      const btn = document.getElementById("submitWishBtn");
-      btn.disabled = true;
-      btn.textContent = "กำลังส่งคำอวยพร...";
-
-      try {
-        const x = 10 + Math.random() * 75;
-        const y = 18 + Math.random() * 62;
-        await addDoc(wishesCol, {
-          author,
-          text,
-          shape: selectedShape,
-          color: selectedColor,
-          sticker: selectedSticker,
-          x,
-          y,
-          createdAt: serverTimestamp()
-        });
-        document.getElementById("wishAuthor").value = "";
-        document.getElementById("wishText").value = "";
-        closeWriteModal();
-      } catch (err) {
-        alert("เกิดข้อผิดพลาดในการส่ง: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "แขวนคำอวยพรบนบอร์ด 🎄";
-      }
-    };
-
-    // Render Wish Element with Floating Animation
-    function renderWish(id, data) {
-      let el = document.getElementById(`wish-${id}`);
-      const stickerVal = data.sticker !== undefined ? data.sticker : "";
-      if (!el) {
-        el = document.createElement("div");
-        el.id = `wish-${id}`;
-        el.className = "wish-item";
-
-        const dur = (3.5 + Math.random() * 3.5).toFixed(2) + "s";
-        const delay = (-Math.random() * 5).toFixed(2) + "s";
-        const floatX = ((Math.random() > 0.5 ? 1 : -1) * (4 + Math.random() * 8)).toFixed(1) + "px";
-
-        el.innerHTML = `
-          <div class="wish-float-inner" style="--float-dur:${dur}; --float-delay:${delay}; --float-x:${floatX};">
-            ${getShapeSVG(data.shape || 'bow', data.color || '#ef4444', stickerVal)}
-            <div class="wish-label">${data.author || ''}</div>
-          </div>
-        `;
-        document.getElementById("board").appendChild(el);
-        makeDraggable(el, id, data);
-      }
-      el.style.left = `${data.x ?? 50}%`;
-      el.style.top = `${data.y ?? 50}%`;
-    }
-
-    function makeDraggable(el, id, data) {
-      let startX, startY, initLeft, initTop, isDragging = false, moved = false;
-
-      const onDown = (e) => {
-        isDragging = true;
-        moved = false;
-        const pt = e.touches ? e.touches[0] : e;
-        startX = pt.clientX;
-        startY = pt.clientY;
-        const rect = el.getBoundingClientRect();
-        initLeft = rect.left;
-        initTop = rect.top;
-      };
-
-      const onMove = (e) => {
-        if (!isDragging) return;
-        const pt = e.touches ? e.touches[0] : e;
-        const dx = pt.clientX - startX;
-        const dy = pt.clientY - startY;
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
-        if (moved) {
-          const newX = ((initLeft + dx) / window.innerWidth) * 100;
-          const newY = ((initTop + dy) / window.innerHeight) * 100;
-          el.style.left = `${Math.max(2, Math.min(90, newX))}%`;
-          el.style.top = `${Math.max(12, Math.min(86, newY))}%`;
-        }
-      };
-
-      const onUp = async () => {
-        if (!isDragging) return;
-        isDragging = false;
-        if (!moved) {
-          const stickerVal = data.sticker !== undefined ? data.sticker : "";
-          document.getElementById("readIcon").innerHTML = getShapeSVG(data.shape || 'bow', data.color || '#ef4444', stickerVal);
-          document.getElementById("readText").textContent = data.text;
-          document.getElementById("readAuthor").textContent = `— ${data.author}`;
-          document.getElementById("readModal").classList.remove("hidden");
-          document.getElementById("readModal").classList.add("flex");
-        } else if (db) {
-          const x = parseFloat(el.style.left);
-          const y = parseFloat(el.style.top);
-          try {
-            await updateDoc(doc(db, "wishes", id), { x, y });
-          } catch (err) { console.error(err); }
-        }
-      };
-
-      el.addEventListener("mousedown", onDown);
-      window.addEventListener("mousemove", onMove);
-      window.addEventListener("mouseup", onUp);
-      el.addEventListener("touchstart", onDown, { passive: true });
-      window.addEventListener("touchmove", onMove, { passive: true });
-      window.addEventListener("touchend", onUp);
-    }
-
-    // Listen to Firestore Real-time Updates
+    // Listen to Firestore Real-time Changes using docChanges()
     if (wishesCol) {
-      onSnapshot(wishesCol, (snapshot) => {
-        snapshot.forEach((docSnap) => {
-          renderWish(docSnap.id, docSnap.data());
-        });
-      });
+      const wishesQuery = query(wishesCol, orderBy("createdAt", "desc"), limit(MAX_WISHES));
+      onSnapshot(
+        wishesQuery,
+        (snapshot) => {
+          hasLoadedOnce = true;
+          let shouldRefreshList = false;
+          let shouldRelayoutTree = false;
+
+          snapshot.docChanges().forEach((change) => {
+            const id = change.doc.id;
+            const data = change.doc.data();
+
+            if (change.type === "added") {
+              wishMap.set(id, data);
+              upsertBoardWish(id, data);
+              shouldRefreshList = true;
+              shouldRelayoutTree = true;
+            } else if (change.type === "modified") {
+              const prev = wishMap.get(id);
+              wishMap.set(id, data);
+              upsertBoardWish(id, data);
+              if (
+                !prev ||
+                prev.text !== data.text ||
+                prev.author !== data.author ||
+                prev.shape !== data.shape ||
+                prev.color !== data.color ||
+                prev.sticker !== data.sticker
+              ) {
+                shouldRefreshList = true;
+              }
+            } else if (change.type === "removed") {
+              wishMap.delete(id);
+              removeBoardWish(id);
+              shouldRefreshList = true;
+              shouldRelayoutTree = true;
+            }
+          });
+
+          if (treeLayoutActive && wishMap.size === 0) {
+            treeLayoutActive = false;
+            localTreePos.clear();
+            board.classList.remove("tree-mode", "board-dense");
+            board.style.setProperty("--tree-scale", "1");
+            updateTreeButtonUI();
+          } else if (treeLayoutActive && shouldRelayoutTree && currentView === "board") {
+            applyTreeLayout({ animate: true, preserveManualOffsets: false });
+          }
+
+          updateStatusUI();
+          if (currentView === "list" && shouldRefreshList) {
+            renderListView();
+          }
+        },
+        (error) => {
+          console.error("Firestore listener error:", error);
+          hasLoadedOnce = true;
+          boardStatus.classList.remove("hidden");
+          boardStatusEmoji.classList.remove("animate-pulse");
+          boardStatusEmoji.textContent = "⚠️";
+          boardStatusText.textContent = "โหลดคำอวยพรไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ";
+          wishCountBadge.textContent = "เชื่อมต่อผิดพลาด";
+          showToast("ไม่สามารถโหลดคำอวยพรจากเซิร์ฟเวอร์ได้", "error");
+        }
+      );
+    } else {
+      updateStatusUI();
     }
 
-    // Snowfall effect
-    const snowContainer = document.getElementById("snow-container");
-    for (let i = 0; i < 35; i++) {
-      const flake = document.createElement("div");
-      flake.className = "snowflake";
-      flake.textContent = ["❄", "❅", "✦", "•"][Math.floor(Math.random() * 4)];
-      flake.style.left = Math.random() * 100 + "vw";
-      flake.style.fontSize = (8 + Math.random() * 14) + "px";
-      flake.style.animationDuration = (6 + Math.random() * 10) + "s";
-      flake.style.animationDelay = (Math.random() * 8) + "s";
-      snowContainer.appendChild(flake);
-    }
+    updateLivePreview();
   </script>
 </body>
 </html>
