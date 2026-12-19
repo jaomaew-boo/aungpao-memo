@@ -1585,7 +1585,7 @@
 
     // Listen to Firestore Real-time Changes using docChanges()
     if (wishesCol) {
-      const wishesQuery = query(wishesCol, orderBy("createdAt", "desc"), limit(MAX_WISHES));
+      const wishesQuery = query(wishesCol, limit(MAX_WISHES));
       onSnapshot(
         wishesQuery,
         (snapshot) => {
