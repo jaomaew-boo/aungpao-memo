@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aungpao CLO'VER — Christmas & New Year Wishes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans Thai Looped', sans-serif;
+      background: radial-gradient(circle at top, #1b4332 0%, #0d2b1d 50%, #061710 100%);
+      color: #fff;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    .font-title { font-family: 'Fredoka', sans-serif; }
+    .glass {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    #board {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .wish-item {
+      position: absolute;
+      cursor: grab;
+      transition: transform 0.15s ease, filter 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      z-index: 10;
+      will-change: transform;
+    }
+    .wish-float-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: floatGentle var(--float-dur, 4s) ease-in-out var(--float-delay, 0s) infinite alternate;
+    }
+    .wish-item:hover .wish-float-inner,
+    .wish-item:active .wish-float-inner {
+      animation-play-state: paused;
+    }
+    @keyframes floatGentle {
+      0% { transform: translate(0px, 0px) rotate(-2.5deg); }
+      50% { transform: translate(var(--float-x, 6px), -10px) rotate(1.5deg); }
+      100% { transform: translate(calc(var(--float-x, 6px) * -0.6), 4px) rotate(3deg); }
+    }
+    .wish-item:active { cursor: grabbing; z-index: 50; transform: scale(1.08); }
+    .wish-item:hover { filter: drop-shadow(0 0 14px rgba(255, 223, 128, 0.7)); z-index: 40; }
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: white;
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+    .wish-label {
+      margin-top: -4px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      max-width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Snowfall Container -->
+  <div id="snow-container"></div>
+
+  <!-- Header -->
+  <header class="fixed top-4 left-1/2 -translate-x-1/2 z-30 glass rounded-full px-6 py-2.5 flex items-center gap-4 shadow-xl w-[92%] max-w-xl justify-between">
+    <div class="flex items-center gap-2.5">
+      <span class="text-2xl">🎄</span>
+      <div>
+        <h1 class="font-title font-bold text-lg md:text-xl text-amber-200 leading-none tracking-wide">Aungpao CLO'VER</h1>
+        <p class="text-[11px] text-emerald-100/90 mt-0.5">Christmas & New Year Wishes Board 🍀</p>
+      </div>
+    </div>
+    <button onclick="openWriteModal()" class="bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-semibold px-4 py-1.5 rounded-full text-sm shadow-lg transition transform hover:scale-105 cursor-pointer flex items-center gap-1.5">
+      <span>✍️</span> เขียนคำอวยพร
+    </button>
+  </header>
+
+  <!-- Wishes Board -->
+  <main id="board"></main>
+
+  <!-- Bottom hint -->
+  <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 glass px-4 py-1.5 rounded-full text-xs text-emerald-100/90 pointer-events-none text-center">
+    ✨ แตะที่ของตกแต่งเพื่ออ่านคำอวยพร • ลากเพื่อจัดวางตำแหน่งได้ตามใจชอบ
+  </div>
+
+  <!-- Write Wish Modal -->
+  <div id="writeModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="glass bg-[#0f2e20]/95 rounded-3xl p-6 w-full max-w-md shadow-2xl border border-emerald-300/30 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-amber-200">🎁 ส่งคำอวยพรให้ Aungpao</h2>
+        <button onclick="closeWriteModal()" class="text-white/70 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm text-emerald-100 mb-1">ชื่อของคุณ</label>
+          <input id="wishAuthor" type="text" maxlength="30" placeholder="เช่น มัมหมีน้องอังเปา" class="w-full rounded-xl bg-white/10 border border-white/20 px-3.5 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-amber-300">
+        </div>
+
+        <div>
+          <label class="block text-sm text-emerald-100 mb-1">ข้อความอวยพร</label>
+          <textarea id="wishText" rows="3" maxlength="200" placeholder="ขอให้ปีใหม่นี้เป็นปีที่เปล่งประกายของอังเปาและ CLO'VER นะ..." class="w-full rounded-xl bg-white/10 border border-white/20 px-3.5 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:border-amber-300"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm text-emerald-100 mb-1.5">เลือกรูปทรงของตกแต่ง (9 แบบ)</label>
+          <div class="grid grid-cols-5 gap-2" id="shapePicker">
+            <button type="button" data-shape="bow" class="shape-btn p-2 rounded-xl bg-white/20 border-2 border-amber-300 text-2xl" title="โบว์">🎀</button>
+            <button type="button" data-shape="drop" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="หยดน้ำ">💧</button>
+            <button type="button" data-shape="clover" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="โคลเวอร์">🍀</button>
+            <button type="button" data-shape="bauble" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="ลูกบอล">🔮</button>
+            <button type="button" data-shape="star" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="ดาว">⭐</button>
+            <button type="button" data-shape="heart" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="หัวใจ">❤️</button>
+            <button type="button" data-shape="tree" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="ต้นคริสต์มาส">🎄</button>
+            <button type="button" data-shape="gift" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="ของขวัญ">🎁</button>
+            <button type="button" data-shape="sock" class="shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl" title="ถุงเท้า">🧦</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm text-emerald-100 mb-1.5">เลือกโทนสี (12 สี)</label>
+          <div class="flex gap-2.5 flex-wrap" id="colorPicker">
+            <button type="button" data-color="#ef4444" style="background:#ef4444" class="color-btn w-8 h-8 rounded-full border-2 border-white ring-2 ring-amber-300"></button>
+            <button type="button" data-color="#991b1b" style="background:#991b1b" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+            <button type="button" data-color="#10b981" style="background:#10b981" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+            <button type="button" data-color="#6ee7b7" style="background:#6ee7b7" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+            <button type="button" data-color="#f59e0b" style="background:#f59e0b" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+            <button type="button" data-color="#fef08a" style="background:#fef08a" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+            <button type="button" data-color="#ec4899" style="background:#ec4899" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+            <button type="button" data-color="#f9a8d4" style="background:#f9a8d4" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+            <button type="button" data-color="#fdba74" style="background:#fdba74" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+            <button type="button" data-color="#38bdf8" style="background:#38bdf8" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+            <button type="button" data-color="#c084fc" style="background:#c084fc" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+            <button type="button" data-color="#f8fafc" style="background:#f8fafc" class="color-btn w-8 h-8 rounded-full border-2 border-transparent"></button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm text-emerald-100 mb-1.5">สติกเกอร์จิ๋วตกแต่ง (เลือกไม่ใส่ได้)</label>
+          <div class="flex gap-1.5 flex-wrap" id="stickerPicker">
+            <button type="button" data-sticker="" class="sticker-btn px-2.5 h-9 rounded-lg bg-white/10 border border-transparent text-xs font-medium text-white/90">🚫 ไม่ใส่</button>
+            <button type="button" data-sticker="✨" class="sticker-btn w-9 h-9 rounded-lg bg-white/20 border border-amber-300 text-lg">✨</button>
+            <button type="button" data-sticker="❄️" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">❄️</button>
+            <button type="button" data-sticker="🎅" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🎅</button>
+            <button type="button" data-sticker="🤶" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🤶</button>
+            <button type="button" data-sticker="🦌" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🦌</button>
+            <button type="button" data-sticker="⛄" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">⛄</button>
+            <button type="button" data-sticker="💖" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">💖</button>
+            <button type="button" data-sticker="🤍" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🤍</button>
+            <button type="button" data-sticker="🍀" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🍀</button>
+            <button type="button" data-sticker="🎄" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🎄</button>
+            <button type="button" data-sticker="🎁" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🎁</button>
+            <button type="button" data-sticker="🔔" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🔔</button>
+            <button type="button" data-sticker="🕯️" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🕯️</button>
+            <button type="button" data-sticker="🎀" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🎀</button>
+            <button type="button" data-sticker="🌟" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🌟</button>
+            <button type="button" data-sticker="🍪" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🍪</button>
+            <button type="button" data-sticker="🥛" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🥛</button>
+            <button type="button" data-sticker="🎵" class="sticker-btn w-9 h-9 rounded-lg bg-white/10 border border-transparent text-lg">🎵</button>
+          </div>
+        </div>
+
+        <button id="submitWishBtn" onclick="submitWish()" class="w-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-emerald-950 font-bold py-2.5 rounded-2xl shadow-lg transition cursor-pointer mt-2">
+          แขวนคำอวยพรบนบอร์ด 🎄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Read Wish Modal -->
+  <div id="readModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeReadModal(event)">
+    <div class="glass bg-[#0f2e20]/95 rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-amber-200/40 text-center relative" onclick="event.stopPropagation()">
+      <button onclick="closeReadModal()" class="absolute top-3 right-4 text-white/70 hover:text-white text-2xl">&times;</button>
+      <div id="readIcon" class="flex justify-center mb-3"></div>
+      <p id="readText" class="text-base text-white leading-relaxed mb-4 whitespace-pre-wrap"></p>
+      <p id="readAuthor" class="text-sm font-semibold text-amber-200"></p>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Modular v10) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_VL2HVsfS3M5XIXMfDau_khn6ZltYArw",
+      authDomain: "aungpao-wishes.firebaseapp.com",
+      projectId: "aungpao-wishes",
+      storageBucket: "aungpao-wishes.firebasestorage.app",
+      messagingSenderId: "370480642785",
+      appId: "1:370480642785:web:100044ed7d999d761195a0",
+      measurementId: "G-12LYKCRH63"
+    };
+
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (e) {
+      console.warn("เกิดข้อผิดพลาดในการเชื่อมต่อ Firebase", e);
+    }
+
+    const wishesCol = db ? collection(db, "wishes") : null;
+    let selectedShape = "bow";
+    let selectedColor = "#ef4444";
+    let selectedSticker = "✨";
+
+    // UI Helpers
+    window.openWriteModal = () => {
+      document.getElementById("writeModal").classList.remove("hidden");
+      document.getElementById("writeModal").classList.add("flex");
+    };
+    window.closeWriteModal = () => {
+      document.getElementById("writeModal").classList.add("hidden");
+      document.getElementById("writeModal").classList.remove("flex");
+    };
+    window.closeReadModal = () => {
+      document.getElementById("readModal").classList.add("hidden");
+      document.getElementById("readModal").classList.remove("flex");
+    };
+
+    // Pickers
+    document.querySelectorAll(".shape-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".shape-btn").forEach(b => b.className = "shape-btn p-2 rounded-xl bg-white/10 border-2 border-transparent text-2xl");
+        btn.className = "shape-btn p-2 rounded-xl bg-white/20 border-2 border-amber-300 text-2xl";
+        selectedShape = btn.dataset.shape;
+      });
+    });
+
+    document.querySelectorAll(".color-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("border-white", "ring-2", "ring-amber-300"));
+        document.querySelectorAll(".color-btn").forEach(b => b.classList.add("border-transparent"));
+        btn.classList.remove("border-transparent");
+        btn.classList.add("border-white", "ring-2", "ring-amber-300");
+        selectedColor = btn.dataset.color;
+      });
+    });
+
+    document.querySelectorAll(".sticker-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sticker-btn").forEach(b => {
+          b.classList.remove("bg-white/20", "border-amber-300");
+          b.classList.add("bg-white/10", "border-transparent");
+        });
+        btn.classList.remove("bg-white/10", "border-transparent");
+        btn.classList.add("bg-white/20", "border-amber-300");
+        selectedSticker = btn.dataset.sticker;
+      });
+    });
+
+    // SVG Shapes (9 Shapes)
+    function getShapeSVG(shape, color, sticker) {
+      let svg = "";
+      if (shape === "bow") {
+        svg = `<svg width="68" height="60" viewBox="0 0 64 56" fill="none">
+          <path d="M32 28C22 10 4 12 6 26C8 38 22 36 32 28Z" fill="${color}" stroke="#fff" stroke-width="2"/>
+          <path d="M32 28C42 10 60 12 58 26C56 38 42 36 32 28Z" fill="${color}" stroke="#fff" stroke-width="2"/>
+          <path d="M29 30L18 52L28 46L32 32Z" fill="${color}" stroke="#fff" stroke-width="2"/>
+          <path d="M35 30L46 52L36 46L32 32Z" fill="${color}" stroke="#fff" stroke-width="2"/>
+          <circle cx="32" cy="28" r="6" fill="#fef08a" stroke="#fff" stroke-width="2"/>
+        </svg>`;
+      } else if (shape === "drop") {
+        svg = `<svg width="56" height="68" viewBox="0 0 56 68" fill="none">
+          <path d="M28 4C28 4 6 30 6 44C6 56.15 15.85 64 28 64C40.15 64 50 56.15 50 44C50 30 28 4 28 4Z" fill="${color}" stroke="#fff" stroke-width="2.5"/>
+          <ellipse cx="20" cy="40" rx="4" ry="8" transform="rotate(-20 20 40)" fill="rgba(255,255,255,0.4)"/>
+        </svg>`;
+      } else if (shape === "clover") {
+        svg = `<svg width="62" height="62" viewBox="0 0 64 64" fill="none">
+          <circle cx="22" cy="22" r="13" fill="${color}" stroke="#fff" stroke-width="2"/>
+          <circle cx="42" cy="22" r="13" fill="${color}" stroke="#fff" stroke-width="2"/>
+          <circle cx="22" cy="42" r="13" fill="${color}" stroke="#fff" stroke-width="2"/>
+          <circle cx="42" cy="42" r="13" fill="${color}" stroke="#fff" stroke-width="2"/>
+          <circle cx="32" cy="32" r="7" fill="#fef08a"/>
+        </svg>`;
+      } else if (shape === "bauble") {
+        svg = `<svg width="58" height="66" viewBox="0 0 58 66" fill="none">
+          <rect x="22" y="4" width="14" height="8" rx="2" fill="#facc15" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="29" cy="36" r="24" fill="${color}" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="21" cy="28" r="5" fill="rgba(255,255,255,0.45)"/>
+        </svg>`;
+      } else if (shape === "heart") {
+        svg = `<svg width="62" height="58" viewBox="0 0 64 60" fill="none">
+          <path d="M32 54C32 54 6 38 6 19C6 10 13 4 21 4C26 4 30 7 32 11C34 7 38 4 43 4C51 4 58 10 58 19C58 38 32 54 32 54Z" fill="${color}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse cx="19" cy="18" rx="4" ry="7" transform="rotate(-35 19 18)" fill="rgba(255,255,255,0.35)"/>
+        </svg>`;
+      } else if (shape === "tree") {
+        svg = `<svg width="60" height="68" viewBox="0 0 60 68" fill="none">
+          <rect x="24" y="54" width="12" height="10" rx="2" fill="#92400e" stroke="#fff" stroke-width="1.5"/>
+          <path d="M30 10L10 32H20L6 48H20L4 56H56L40 48H54L40 32H50L30 10Z" fill="${color}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="30" cy="8" r="5" fill="#facc15" stroke="#fff" stroke-width="1.5"/>
+        </svg>`;
+      } else if (shape === "gift") {
+        svg = `<svg width="58" height="60" viewBox="0 0 60 62" fill="none">
+          <rect x="8" y="22" width="44" height="34" rx="4" fill="${color}" stroke="#fff" stroke-width="2"/>
+          <rect x="4" y="14" width="52" height="10" rx="3" fill="${color}" stroke="#fff" stroke-width="2"/>
+          <rect x="26" y="14" width="8" height="42" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
+          <path d="M30 14C24 4 14 6 18 14C22 14 30 14 30 14Z" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
+          <path d="M30 14C36 4 46 6 42 14C38 14 30 14 30 14Z" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
+        </svg>`;
+      } else if (shape === "sock") {
+        svg = `<svg width="58" height="66" viewBox="0 0 60 68" fill="none">
+          <path d="M22 14H44V42C44 50 38 56 30 58L18 62C11 64 6 58 8 51C10 45 16 42 22 40V14Z" fill="${color}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="18" y="6" width="30" height="11" rx="4" fill="#f8fafc" stroke="#fff" stroke-width="2"/>
+        </svg>`;
+      } else {
+        svg = `<svg width="62" height="62" viewBox="0 0 64 64" fill="none">
+          <path d="M32 4L40.5 22L60 24.5L45.5 38L49 58L32 48L15 58L18.5 38L4 24.5L23.5 22L32 4Z" fill="${color}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      const stickerHtml = sticker ? `<span class="absolute -bottom-1 -right-1 text-xl drop-shadow">${sticker}</span>` : "";
+      return `<div class="relative inline-block">${svg}${stickerHtml}</div>`;
+    }
+
+    // Submit Wish to Firestore
+    window.submitWish = async () => {
+      const author = document.getElementById("wishAuthor").value.trim() || "แฟนคลับ CLO'VER";
+      const text = document.getElementById("wishText").value.trim();
+      if (!text) return alert("กรุณาพิมพ์ข้อความอวยพรก่อนนะครับ");
+      if (!wishesCol) return alert("ไม่สามารถเชื่อมต่อ Firebase ได้ครับ");
+
+      const btn = document.getElementById("submitWishBtn");
+      btn.disabled = true;
+      btn.textContent = "กำลังส่งคำอวยพร...";
+
+      try {
+        const x = 10 + Math.random() * 75;
+        const y = 18 + Math.random() * 62;
+        await addDoc(wishesCol, {
+          author,
+          text,
+          shape: selectedShape,
+          color: selectedColor,
+          sticker: selectedSticker,
+          x,
+          y,
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("wishAuthor").value = "";
+        document.getElementById("wishText").value = "";
+        closeWriteModal();
+      } catch (err) {
+        alert("เกิดข้อผิดพลาดในการส่ง: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "แขวนคำอวยพรบนบอร์ด 🎄";
+      }
+    };
+
+    // Render Wish Element with Floating Animation
+    function renderWish(id, data) {
+      let el = document.getElementById(`wish-${id}`);
+      const stickerVal = data.sticker !== undefined ? data.sticker : "";
+      if (!el) {
+        el = document.createElement("div");
+        el.id = `wish-${id}`;
+        el.className = "wish-item";
+
+        const dur = (3.5 + Math.random() * 3.5).toFixed(2) + "s";
+        const delay = (-Math.random() * 5).toFixed(2) + "s";
+        const floatX = ((Math.random() > 0.5 ? 1 : -1) * (4 + Math.random() * 8)).toFixed(1) + "px";
+
+        el.innerHTML = `
+          <div class="wish-float-inner" style="--float-dur:${dur}; --float-delay:${delay}; --float-x:${floatX};">
+            ${getShapeSVG(data.shape || 'bow', data.color || '#ef4444', stickerVal)}
+            <div class="wish-label">${data.author || ''}</div>
+          </div>
+        `;
+        document.getElementById("board").appendChild(el);
+        makeDraggable(el, id, data);
+      }
+      el.style.left = `${data.x ?? 50}%`;
+      el.style.top = `${data.y ?? 50}%`;
+    }
+
+    function makeDraggable(el, id, data) {
+      let startX, startY, initLeft, initTop, isDragging = false, moved = false;
+
+      const onDown = (e) => {
+        isDragging = true;
+        moved = false;
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        const rect = el.getBoundingClientRect();
+        initLeft = rect.left;
+        initTop = rect.top;
+      };
+
+      const onMove = (e) => {
+        if (!isDragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - startX;
+        const dy = pt.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        if (moved) {
+          const newX = ((initLeft + dx) / window.innerWidth) * 100;
+          const newY = ((initTop + dy) / window.innerHeight) * 100;
+          el.style.left = `${Math.max(2, Math.min(90, newX))}%`;
+          el.style.top = `${Math.max(12, Math.min(86, newY))}%`;
+        }
+      };
+
+      const onUp = async () => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (!moved) {
+          const stickerVal = data.sticker !== undefined ? data.sticker : "";
+          document.getElementById("readIcon").innerHTML = getShapeSVG(data.shape || 'bow', data.color || '#ef4444', stickerVal);
+          document.getElementById("readText").textContent = data.text;
+          document.getElementById("readAuthor").textContent = `— ${data.author}`;
+          document.getElementById("readModal").classList.remove("hidden");
+          document.getElementById("readModal").classList.add("flex");
+        } else if (db) {
+          const x = parseFloat(el.style.left);
+          const y = parseFloat(el.style.top);
+          try {
+            await updateDoc(doc(db, "wishes", id), { x, y });
+          } catch (err) { console.error(err); }
+        }
+      };
+
+      el.addEventListener("mousedown", onDown);
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+      el.addEventListener("touchstart", onDown, { passive: true });
+      window.addEventListener("touchmove", onMove, { passive: true });
+      window.addEventListener("touchend", onUp);
+    }
+
+    // Listen to Firestore Real-time Updates
+    if (wishesCol) {
+      onSnapshot(wishesCol, (snapshot) => {
+        snapshot.forEach((docSnap) => {
+          renderWish(docSnap.id, docSnap.data());
+        });
+      });
+    }
+
+    // Snowfall effect
+    const snowContainer = document.getElementById("snow-container");
+    for (let i = 0; i < 35; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      flake.textContent = ["❄", "❅", "✦", "•"][Math.floor(Math.random() * 4)];
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.fontSize = (8 + Math.random() * 14) + "px";
+      flake.style.animationDuration = (6 + Math.random() * 10) + "s";
+      flake.style.animationDelay = (Math.random() * 8) + "s";
+      snowContainer.appendChild(flake);
+    }
+  </script>
+</body>
+</html>
